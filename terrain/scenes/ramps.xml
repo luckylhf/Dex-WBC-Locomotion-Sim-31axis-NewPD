@@ -1,0 +1,10 @@
+<mujoco model="ramps">
+  <worldbody>
+    <geom name="ramp_10_up" type="box" pos="46.472 -3 0.290016" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.996195 0 -0.0871557 0" />
+    <geom name="ramp_10_down" type="box" pos="49.416 -3 0.290016" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.996195 0 0.0871557 0" />
+    <geom name="ramp_20_up" type="box" pos="46.3993 0 0.541221" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.984808 0 -0.173648 0" />
+    <geom name="ramp_20_down" type="box" pos="49.1978 0 0.541221" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.984808 0 0.173648 0" />
+    <geom name="ramp_30_up" type="box" pos="46.284 3 0.775981" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.965926 0 -0.258819 0" />
+    <geom name="ramp_30_down" type="box" pos="48.8521 3 0.775981" size="1.5 0.6 0.03" rgba="0.50 0.55 0.45 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="0.965926 0 0.258819 0" />
+  </worldbody>
+</mujoco>

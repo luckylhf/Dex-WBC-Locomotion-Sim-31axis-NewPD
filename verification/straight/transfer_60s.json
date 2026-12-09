@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "completed": true,
+  "continuous_50hz_clock": true,
+  "pre_transfer_stable": true,
+  "physics_resets": 0,
+  "transfer_start_s": 5.0,
+  "full_load_s": 5.24,
+  "stable_at_s": 8.980000000000004,
+  "settle_from_start_s": 3.980000000000004,
+  "settle_from_full_load_s": 3.7400000000000038,
+  "sustained_hold_s": 51.00000000001223,
+  "foot_horizontal_max_mm": [
+    2.770220839719559,
+    2.373327396784871
+  ],
+  "foot_vertical_max_mm": [
+    0.15070631706409765,
+    0.20922119777999626
+  ],
+  "feet_min_normal_fraction": [
+    0.4387937462202495,
+    0.3417453575485051
+  ],
+  "grip_peak_mm": 4.9347582788842095,
+  "foot_rub_steps": 0,
+  "box_contact_steps": 0,
+  "root_net_xy_mm": [
+    14.828810489510486,
+    25.51213287032028
+  ],
+  "final_arm_max_range_deg": 1.8599667064300718e-05,
+  "final_chest_mean_deg": [
+    -0.8375281284223587,
+    1.1650059240156445
+  ],
+  "final_chest_range_deg": [
+    0.00207612265617263,
+    0.0033735958598275495
+  ],
+  "final_box_mean_deg": [
+    1.1719762324910732,
+    1.7055435625975244,
+    -1.8580198296976067
+  ],
+  "final_box_range_deg": [
+    0.0033927913854951974,
+    0.002092438026200405,
+    0.0180018772447732
+  ],
+  "final_wrist_mean_n": 104.4764886381877,
+  "final_wrist_range_n": 4.6405127633875054e-05,
+  "final_filtered_wrist_n": 104.47648838680415,
+  "final_estimated_total_kg": 10.649998816187987,
+  "final_shift_reference_mm": -43.03274693635996,
+  "limits": {
+    "window_s": 1.0,
+    "angular_range_deg": 1.0,
+    "position_range_mm": 5.0,
+    "wrist_range_n": 8.0,
+    "ankle_displacement_mm": 5.0,
+    "foot_min_normal_fraction": 0.1,
+    "grip_peak_mm": 15.0,
+    "sustained_hold_s": 5.0
+  }
+}

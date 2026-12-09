@@ -1,0 +1,24 @@
+<mujoco model="piles">
+  <worldbody>
+    <geom name="plum_pile_1_1" type="cylinder" pos="29.44 -1.08 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_1_2" type="cylinder" pos="30.22 -1.08 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_1_3" type="cylinder" pos="31 -1.08 0.18" size="0.25 0.18" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_1_4" type="cylinder" pos="31.78 -1.08 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_1_5" type="cylinder" pos="32.56 -1.08 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_2_1" type="cylinder" pos="29.635 -0.36 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_2_2" type="cylinder" pos="30.415 -0.36 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_2_3" type="cylinder" pos="31.195 -0.36 0.18" size="0.25 0.18" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_2_4" type="cylinder" pos="31.975 -0.36 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_2_5" type="cylinder" pos="32.755 -0.36 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_3_1" type="cylinder" pos="29.44 0.36 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_3_2" type="cylinder" pos="30.22 0.36 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_3_3" type="cylinder" pos="31 0.36 0.18" size="0.25 0.18" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_3_4" type="cylinder" pos="31.78 0.36 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_3_5" type="cylinder" pos="32.56 0.36 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_4_1" type="cylinder" pos="29.635 1.08 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_4_2" type="cylinder" pos="30.415 1.08 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_4_3" type="cylinder" pos="31.195 1.08 0.18" size="0.25 0.18" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_4_4" type="cylinder" pos="31.975 1.08 0.145" size="0.25 0.145" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+    <geom name="plum_pile_4_5" type="cylinder" pos="32.755 1.08 0.04" size="0.25 0.04" rgba="0.62 0.42 0.30 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" />
+  </worldbody>
+</mujoco>

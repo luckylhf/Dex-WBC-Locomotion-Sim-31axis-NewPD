@@ -1,0 +1,8 @@
+{
+  "iteration": 100000,
+  "physical_joints": 31,
+  "foot_capsules": 14,
+  "frames": 64,
+  "max_abs_target_error_rad": 0.0,
+  "policy_sha256": "bffebc5b9054d9c9006f678abdaa60e7eb86f745053dbd8e0f0ea55a73edc2e4"
+}

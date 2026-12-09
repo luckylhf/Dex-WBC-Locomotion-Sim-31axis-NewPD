@@ -1,0 +1,270 @@
+{
+  "interactive": true,
+  "completed": true,
+  "frames": 1500,
+  "physics_steps": 6000,
+  "physics_resets": 0,
+  "duration_s": 29.999999999998316,
+  "wall_time_s": 32.57815920794383,
+  "go_s": null,
+  "zero_s": null,
+  "over_20ms_ticks": 0,
+  "rub_substeps": 0,
+  "nonsupport_ground_substeps": 0,
+  "max_ik_error_m": 4.020938161615139e-06,
+  "revisions": [],
+  "commands": [],
+  "options": {
+    "back_stride": 1.06,
+    "back_lift": 0.061,
+    "back_double": 0.155,
+    "back_crouch": 0.048,
+    "back_heading": 0.042,
+    "back_gather_l": 0.0,
+    "back_gather_r": 0.0,
+    "side_stride": 1.1,
+    "side_lift": 0.06,
+    "side_double": 0.18,
+    "side_crouch": 0.057,
+    "side_tuck": 0.081,
+    "side_forward": -0.102,
+    "side_stride_right": 1.08,
+    "yaw_gain": 1.0,
+    "yaw_lift": 0.051,
+    "yaw_double": 0.19,
+    "yaw_crouch": 0.048,
+    "yaw_center_x": -0.045,
+    "yaw_center_y": 0.0,
+    "yaw_step_lead": 0.45,
+    "side_land_ap": 0.0,
+    "side_gather_l": -0.022,
+    "side_gather_r": 0.02,
+    "yaw_stance_width": 1.0,
+    "by_speed": {
+      "backward": {
+        "speeds": [
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ],
+        "back_stride": [
+          1.0464405,
+          1.0555951,
+          1.0647424,
+          1.067991,
+          1.0664538
+        ],
+        "back_heading": [
+          0.0158492,
+          0.0280051,
+          0.0180674,
+          0.0098473,
+          0.0046112
+        ]
+      },
+      "left": {
+        "speeds": [
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ],
+        "side_stride": [
+          0.9894492,
+          1.0268343,
+          1.0471015,
+          1.0561759,
+          1.0587173,
+          1.0679278
+        ],
+        "side_forward": [
+          -0.21262,
+          -0.042661,
+          -0.022446,
+          0.0059329,
+          0.0107963,
+          0.0114963
+        ]
+      },
+      "right": {
+        "speeds": [
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.25,
+          0.3
+        ],
+        "side_stride_right": [
+          1.0617393,
+          1.0616165,
+          1.0477149,
+          1.0381241,
+          1.0423475,
+          1.0423009
+        ],
+        "side_forward": [
+          -0.3322095,
+          -0.1985615,
+          -0.1009778,
+          -0.0476066,
+          -0.0201152,
+          0.0014984
+        ]
+      },
+      "ccw": {
+        "speeds": [
+          0.15,
+          0.3,
+          0.45
+        ],
+        "yaw_gain": [
+          1.0000977,
+          0.9992977,
+          1.0001785
+        ],
+        "yaw_center_x": [
+          -0.0201812,
+          0.0218933,
+          0.0226587
+        ],
+        "yaw_center_y": [
+          -0.0320343,
+          0.0042018,
+          0.0079167
+        ]
+      },
+      "cw": {
+        "speeds": [
+          0.15,
+          0.3,
+          0.45
+        ],
+        "yaw_gain": [
+          1.0003951,
+          1.0006112,
+          0.9994869
+        ],
+        "yaw_center_x": [
+          -0.0613277,
+          -0.0444345,
+          -0.0309064
+        ],
+        "yaw_center_y": [
+          -0.0756548,
+          -0.0500697,
+          -0.0553391
+        ]
+      }
+    }
+  },
+  "blocks": [
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 0.0,
+      "end_s": 5.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 5.0,
+      "end_s": 9.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 9.0,
+      "end_s": 13.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 13.0,
+      "end_s": 17.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 17.0,
+      "end_s": 21.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 21.0,
+      "end_s": 25.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 25.0,
+      "end_s": 29.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "kind": "stand",
+      "side": "L",
+      "start_s": 29.0,
+      "end_s": 33.0,
+      "cmd": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "args": {
+    "legacy_stand": false,
+    "speed": 0.0,
+    "script": "",
+    "duration": 30.0,
+    "render_hz": 30.0,
+    "overlay_hz": 2.0,
+    "log_keys": false,
+    "headless": true
+  },
+  "robot_case": "v_fulltuning_Loong",
+  "iteration": 100000,
+  "policy_sha256": "bffebc5b9054d9c9006f678abdaa60e7eb86f745053dbd8e0f0ea55a73edc2e4",
+  "model_sha256": "364d9a03a00c05898c46cdaf8f34de418bcc07de3448e13959e99027e45ddc0e",
+  "compiled_model_sha256": "34851f9aea4149ec4c3cd362278e8492107a83d8f9e1f902d5af276114b3ddfb"
+}

@@ -1,0 +1,70 @@
+{
+  "application": "Dex-WBC-Locomotion-Sim-31axis-NewPD",
+  "application_source_commit": "b77b3af2d21fe0283ec6f5a74655df5bd425297c",
+  "training_checkout_commit_at_copy": "00ff9f0fbc7cbcb288c0de5d8ed7bfbc831f2986",
+  "training_run": "loong-data3-0-100k-flat-20261206",
+  "source_bundle": "runs/loong-data3-0-100k-flat-20261206/final_100000/evaluation/flat_017/100000/bundle",
+  "actor": "ema",
+  "iteration": 100000,
+  "checkpoint": "ckpt_100000.pt",
+  "checkpoint_sha256": "4c675cb756c40ea0d7a0213cc37113a424d14b5608fb505c4455e0918655b8d9",
+  "policy_sha256": "bffebc5b9054d9c9006f678abdaa60e7eb86f745053dbd8e0f0ea55a73edc2e4",
+  "compiled_model_sha256": "34851f9aea4149ec4c3cd362278e8492107a83d8f9e1f902d5af276114b3ddfb",
+  "contract_sha256": "e68641fdec6f7d0e3a0915b2b8b0bbbc2d742b27a9b1f23cd3982b11f8f62022",
+  "robot_case": "v_fulltuning_Loong",
+  "robot_case_sha256": "b40d8f592861db2a46a9ed0cccade1a008d35536cea2e09b95cb649c65bd8e1a",
+  "reference_fixture": {
+    "source": "final_100000/eval_inputs/gbtc.npz",
+    "source_sha256": "8356d03dcb64618a9ae906e8500ed27f7db7531e2ceb6341466a6b29149e50ed",
+    "frames": 64,
+    "method": "First 64 closed-loop ticks recorded with the training-side deployment Controller and Plant. The verifier replays identical joint and IMU feedback and compares all 31 target positions."
+  },
+  "calibration_sha256": {
+    "release/calibration.json": "179d3a2b6b98db608fbcc2603965709d0c9befb894295bdf357a7f57a4c535b7",
+    "realtime/omni_calibration.json": "306d177a0f115fb9400299c700370dca80c71fabc60573e2236cde0c8bf672bf",
+    "realtime/carry_omni_calibration.json": "caf2915477b6b96e8c711e71076413b66b44d4296452e59db44f23f6ad3a656e",
+    "realtime/carry_one_kg_calibration.json": "7c49929c50ca129f5764120590b762281a6ede721ba2f132cd6cabc66c3e6678",
+    "realtime/carry_loaded_forward_calibration.json": "abff2e19afeada8cbf7af1ac5add6ed6fce4fc438ad74e7cc8db1488f84e4922",
+    "realtime/carry_loaded_omni_calibration.json": "185b2e55815627a61757eb30213d58e4722e3989a0ec760335d2572df44f4f1f"
+  },
+  "platform_tested": "macOS-27.2.1-arm64-arm-64bit",
+  "keyboard_standing_pose": {
+    "file": "reference_54k/standing_pose_54k.json",
+    "sha256": "ebe171a3ddd16458acf34dc35d297038349b3eb88778e1db7644b5152276906a",
+    "source": "Dex-WBC-Locomotion-Sim-31axis/baseline/bundle/contract.json default_q (iteration 54000)",
+    "purpose": "Explicit --legacy-stand option. Native 100K is the default."
+  },
+  "local_calibration": {
+    "date": "2026-12-07",
+    "modes": [
+      "hand",
+      "empty",
+      "1kg",
+      "transfer-10kg"
+    ],
+    "results": "verification/straight/RESULTS.md",
+    "results_scope": "Bare-robot walking on flat ground in native MuJoCo",
+    "box_robot_mjcf_sha256": "364d9a03a00c05898c46cdaf8f34de418bcc07de3448e13959e99027e45ddc0e",
+    "pd": "native 100K at default settings",
+    "box_shell_kg": 0.65
+  },
+  "real_hardware_interface": {
+    "source": "Dex-WBC-Locomotion-Sim-31axis/real_wbc and Dex-RL ankle transmission",
+    "policy": "100K EMA",
+    "control_hz": 100,
+    "policy_hz": 50,
+    "zero_target": "bundle/contract.json default_q",
+    "zero_and_wbc_gains": "bundle/contract.json kp and kd",
+    "validation": "macOS offline motor-interface regressions with recorded feedback and a test ankle solver; on-robot validation pending"
+  },
+  "terrain": {
+    "source": "Dex-WBC-Locomotion-Sim-31axis/terrain/scenes",
+    "obstacles_by_scene": {
+      "rough-tiles": 108,
+      "piles": 20,
+      "stairs": 51,
+      "ramps": 6
+    },
+    "validation": "Original XML compared byte-for-byte; four isolated scenes and combined layout compiled with 100K robot parameters. No physics steps or crossings."
+  }
+}

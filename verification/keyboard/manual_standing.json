@@ -1,0 +1,11 @@
+{
+  "mode": "native 100K keyboard",
+  "frames": 1500,
+  "zero_input": true,
+  "stages": [
+    "stand"
+  ],
+  "max_xy_displacement_m": 0.02194759749486017,
+  "contacts": 0,
+  "physics_resets": 0
+}

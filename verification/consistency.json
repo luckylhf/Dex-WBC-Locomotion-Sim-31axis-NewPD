@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-07",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "mujoco": "3.11.0",
+  "matched_training_export_sha256": {
+    "contract.json": "e68641fdec6f7d0e3a0915b2b8b0bbbc2d742b27a9b1f23cd3982b11f8f62022",
+    "model.mjb": "34851f9aea4149ec4c3cd362278e8492107a83d8f9e1f902d5af276114b3ddfb",
+    "policy.onnx": "bffebc5b9054d9c9006f678abdaa60e7eb86f745053dbd8e0f0ea55a73edc2e4"
+  },
+  "calibration_files_checked": 6,
+  "joint_differences_from_54k": {
+    "kp": 29,
+    "kd": 29,
+    "default_q": 10,
+    "action_scale": 31
+  },
+  "compared_joint_rows": 31,
+  "verified_mjb_servo_and_q0": [
+    "54K",
+    "100K"
+  ],
+  "local_mjcf_rebuild_sha256": "913630b57720d89fb1778ca1040f2db5290eaf474d0b264e8d131de844f96a86",
+  "model_replay": {
+    "iteration": 100000,
+    "physical_joints": 31,
+    "foot_capsules": 14,
+    "frames": 64,
+    "max_abs_target_error_rad": 0.0,
+    "policy_sha256": "bffebc5b9054d9c9006f678abdaa60e7eb86f745053dbd8e0f0ea55a73edc2e4"
+  },
+  "hardware_interface": {
+    "offline_tests_passed": 13,
+    "physical_robot_tested": false
+  },
+  "flat_mujoco": {
+    "keyboard_idle": {
+      "simulated_s": 30,
+      "frames": 1500,
+      "stages": [
+        "stand"
+      ],
+      "nonzero_input_frames": 0,
+      "physics_resets": 0
+    },
+    "keyboard_W_and_R_checked": [
+      "native",
+      "legacy-stand"
+    ],
+    "live": {
+      "simulated_s": 46,
+      "passed": true,
+      "speed_segments_passed": 6,
+      "speed_segments_total": 6,
+      "max_speed_error_mps": 0.0038213938380477486,
+      "settled_root_drift_m": 0.01308072612317969
+    },
+    "omni": {
+      "simulated_s": 75,
+      "directions_passed": [
+        "Forward",
+        "Backward",
+        "Left",
+        "Right",
+        "Turn left",
+        "Turn right"
+      ],
+      "passed": true,
+      "contact_passed": true
+    },
+    "transfer_10kg": {
+      "simulated_s": 60,
+      "passed": true,
+      "physics_resets": 0,
+      "transfer_start_s": 5.0,
+      "full_load_s": 5.24,
+      "settle_from_full_load_s": 3.7400000000000038,
+      "sustained_hold_s": 51.00000000001223,
+      "foot_horizontal_max_mm": [
+        2.770220839719559,
+        2.373327396784871
+      ],
+      "final_estimated_total_kg": 10.649998816187987
+    }
+  },
+  "published_straight_results_recalculated": {
+    "modes": [
+      "hand",
+      "empty",
+      "1kg",
+      "transfer-10kg"
+    ],
+    "forward_trials_after_calibration": 28,
+    "other_direction_trials_after_calibration": 92,
+    "mixed_sequences": 4,
+    "markdown_tables_match_json": true
+  },
+  "terrain": {
+    "obstacles_by_scene": {
+      "rough-tiles": 108,
+      "piles": 20,
+      "stairs": 51,
+      "ramps": 6
+    },
+    "total_obstacles": 185,
+    "courses": 8,
+    "xml_matches_54k": true,
+    "models_statically_compiled": 5,
+    "physics_steps": 0
+  },
+  "reference_54k_relocation": {
+    "directory": "reference_54k",
+    "before_after_keyboard_replay": {
+      "native": {
+        "frames": 600,
+        "max_abs_joint_target_delta_rad": 0.0,
+        "max_abs_qpos_delta": 0.0
+      },
+      "legacy": {
+        "frames": 600,
+        "max_abs_joint_target_delta_rad": 0.0,
+        "max_abs_qpos_delta": 0.0
+      }
+    },
+    "walk_command_mps": 0.2,
+    "walk_start_s": 3,
+    "stop_command_s": 8,
+    "duration_s": 12,
+    "live_speed_segments_passed": 6,
+    "omni_directions_passed": 6,
+    "carry": {
+      "empty": {
+        "command_mps": 0.2,
+        "measured_forward_mps": 0.2018860171049179,
+        "parking_passed": true
+      },
+      "1kg": {
+        "command_mps": 0.2,
+        "measured_forward_mps": 0.20448246726234334,
+        "parking_passed": true
+      },
+      "transfer-10kg": {
+        "passed": true,
+        "simulated_s": 60,
+        "settle_after_full_load_s": 3.74,
+        "sustained_hold_s": 51.0
+      }
+    },
+    "hardware_interface_offline_tests_passed": 13,
+    "terrain_check": "Four XMLs match the original source; zero simulation steps."
+  }
+}

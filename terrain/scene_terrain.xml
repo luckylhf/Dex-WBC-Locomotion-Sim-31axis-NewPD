@@ -1,0 +1,6 @@
+<mujoco model="xSIM terrain courses">
+  <include file="scenes/rough-tiles.xml" />
+  <include file="scenes/piles.xml" />
+  <include file="scenes/stairs.xml" />
+  <include file="scenes/ramps.xml" />
+</mujoco>

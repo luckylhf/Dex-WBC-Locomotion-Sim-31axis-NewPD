@@ -1,0 +1,55 @@
+<mujoco model="stairs">
+  <worldbody>
+    <geom name="stairs_low_up_0" type="box" pos="35.0 -4 0.04" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_1" type="box" pos="35.28 -4 0.12" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_2" type="box" pos="35.56 -4 0.2" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_3" type="box" pos="35.84 -4 0.28" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_4" type="box" pos="36.12 -4 0.36" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_5" type="box" pos="36.4 -4 0.44" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_up_6" type="box" pos="36.68 -4 0.52" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_1" type="box" pos="36.96 -4 0.44" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_2" type="box" pos="37.24 -4 0.36" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_3" type="box" pos="37.52 -4 0.28" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_4" type="box" pos="37.8 -4 0.2" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_5" type="box" pos="38.08 -4 0.12" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_low_down_6" type="box" pos="38.36 -4 0.04" size="0.14 0.6 0.04" rgba="0.58 0.50 0.42 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_0" type="box" pos="35.0 0 0.06" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_1" type="box" pos="35.28 0 0.18" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_2" type="box" pos="35.56 0 0.3" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_3" type="box" pos="35.84 0 0.42" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_4" type="box" pos="36.12 0 0.54" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_5" type="box" pos="36.4 0 0.66" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_6" type="box" pos="36.68 0 0.78" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_7" type="box" pos="36.96 0 0.9" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_up_8" type="box" pos="37.24 0 1.02" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_1" type="box" pos="37.52 0 0.9" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_2" type="box" pos="37.8 0 0.78" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_3" type="box" pos="38.08 0 0.66" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_4" type="box" pos="38.36 0 0.54" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_5" type="box" pos="38.64 0 0.42" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_6" type="box" pos="38.92 0 0.3" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_7" type="box" pos="39.2 0 0.18" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_mid_down_8" type="box" pos="39.48 0 0.06" size="0.14 0.6 0.06" rgba="0.54 0.46 0.38 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_0" type="box" pos="35.0 4 0.09" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_1" type="box" pos="35.28 4 0.27" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_2" type="box" pos="35.56 4 0.45" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_3" type="box" pos="35.84 4 0.63" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_4" type="box" pos="36.12 4 0.81" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_5" type="box" pos="36.4 4 0.99" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_6" type="box" pos="36.68 4 1.17" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_7" type="box" pos="36.96 4 1.35" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_8" type="box" pos="37.24 4 1.53" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_9" type="box" pos="37.52 4 1.71" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_up_10" type="box" pos="37.8 4 1.89" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_1" type="box" pos="38.08 4 1.71" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_2" type="box" pos="38.36 4 1.53" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_3" type="box" pos="38.64 4 1.35" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_4" type="box" pos="38.92 4 1.17" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_5" type="box" pos="39.2 4 0.99" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_6" type="box" pos="39.48 4 0.81" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_7" type="box" pos="39.76 4 0.63" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_8" type="box" pos="40.04 4 0.45" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_9" type="box" pos="40.32 4 0.27" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+    <geom name="stairs_high_down_10" type="box" pos="40.6 4 0.09" size="0.14 0.6 0.09" rgba="0.50 0.42 0.34 1" friction="1.5 0.005 0.0001" condim="3" contype="1" conaffinity="1" quat="1 0 0 0" />
+  </worldbody>
+</mujoco>

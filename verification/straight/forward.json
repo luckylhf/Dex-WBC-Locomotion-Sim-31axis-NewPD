@@ -1,0 +1,1833 @@
+{
+  "hand": {
+    "before": [
+      {
+        "cmd": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.10344131968594407,
+        "vy": 0.0044806725675835294,
+        "wz": -0.00021189420141962297,
+        "cross": 0.0712744952031148,
+        "park_drift": 0.000602957911662947,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.4203577527295473
+      },
+      {
+        "cmd": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.15499985866671476,
+        "vy": 0.003202451100588062,
+        "wz": 0.00017513704557731692,
+        "cross": 0.06994877392345211,
+        "park_drift": 0.0037779307596976365,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.6539163169678872
+      },
+      {
+        "cmd": [
+          0.2,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.20617623208784597,
+        "vy": 0.004574182587887895,
+        "wz": 3.1538397827064e-05,
+        "cross": 0.07139983848371771,
+        "park_drift": 0.005659122095384658,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.8304001479797984
+      },
+      {
+        "cmd": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.2561638354698579,
+        "vy": 0.0011032611337992732,
+        "wz": -8.174095042038157e-06,
+        "cross": 0.07330032913578835,
+        "park_drift": 0.006747341793095658,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 1.026387272017251
+      },
+      {
+        "cmd": [
+          0.3,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.30590836310139596,
+        "vy": -0.007555677361745721,
+        "wz": -0.0003275750057414705,
+        "cross": 0.07590656037460905,
+        "park_drift": 0.0058727523875532085,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.9734429257357746
+      },
+      {
+        "cmd": [
+          0.35,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.356420287989633,
+        "vy": -0.008547082546416502,
+        "wz": 7.643255603516023e-05,
+        "cross": 0.08199704039000458,
+        "park_drift": 0.005812876565468974,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.9761109664694297
+      },
+      {
+        "cmd": [
+          0.4,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": false,
+        "mass": 0.0,
+        "vx": 0.40556936421147255,
+        "vy": -0.010294119978682242,
+        "wz": -0.0003844113309944422,
+        "cross": 0.09094406589544693,
+        "park_drift": 0.007911060744034932,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.80877125798599
+      }
+    ],
+    "after": [
+      {
+        "speed_mps": 0.1,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.10144206971029333,
+        "speed_error_mps": 0.0014420697102933283,
+        "vy_mps": 0.0010940950394999112,
+        "max_cross_track_m": 0.04922643423157849,
+        "parked_drift_m": 0.0008809002758414739,
+        "end_position_m": [
+          1.0180496617152395,
+          0.039029722092931596
+        ],
+        "final_ankle_gap_m": 0.05617536535411167,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.15,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.14905381409682483,
+        "speed_error_mps": -0.0009461859031751618,
+        "vy_mps": -0.00019677901273289222,
+        "max_cross_track_m": 0.048388217594639446,
+        "parked_drift_m": 0.0011669199269119385,
+        "end_position_m": [
+          1.4961625071105815,
+          0.03145312696561602
+        ],
+        "final_ankle_gap_m": 0.035520467223486306,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.2,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.20140560177641875,
+        "speed_error_mps": 0.0014056017764187412,
+        "vy_mps": 0.00019312974382688342,
+        "max_cross_track_m": 0.04840772069168703,
+        "parked_drift_m": 0.0019804853885364883,
+        "end_position_m": [
+          1.976328134543653,
+          0.026653155377568412
+        ],
+        "final_ankle_gap_m": 0.017880618412103796,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.25,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.24642602567946423,
+        "speed_error_mps": -0.003573974320535772,
+        "vy_mps": -0.0001961999459899622,
+        "max_cross_track_m": 0.050549832624979696,
+        "parked_drift_m": 0.0018814688416399477,
+        "end_position_m": [
+          2.462371645414053,
+          0.021144767390496012
+        ],
+        "final_ankle_gap_m": 0.02727113863250831,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.3,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.3008024243153011,
+        "speed_error_mps": 0.0008024243153010868,
+        "vy_mps": 0.0007397960588877564,
+        "max_cross_track_m": 0.055553572778376886,
+        "parked_drift_m": 0.0021626850107099504,
+        "end_position_m": [
+          2.996840927743219,
+          0.02586293539528283
+        ],
+        "final_ankle_gap_m": 0.03996276580019212,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.35,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.35144095620143845,
+        "speed_error_mps": 0.0014409562014384703,
+        "vy_mps": -0.0004884985704514755,
+        "max_cross_track_m": 0.05056270464271875,
+        "parked_drift_m": 0.0024035140047836937,
+        "end_position_m": [
+          3.520478059181196,
+          0.021869205403215866
+        ],
+        "final_ankle_gap_m": 0.02332859419843762,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.4,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "vx_mps": 0.40224019902135794,
+        "speed_error_mps": 0.0022401990213579137,
+        "vy_mps": -0.0017795423472197556,
+        "max_cross_track_m": 0.053627837170101236,
+        "parked_drift_m": 0.0038008423692860406,
+        "end_position_m": [
+          4.046317960947005,
+          0.016604861747228493
+        ],
+        "final_ankle_gap_m": 0.0013411815105532116,
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      }
+    ],
+    "raw_after": "out/straight-cal/final-hand"
+  },
+  "empty": {
+    "before": [
+      {
+        "cmd": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.12342739936553655,
+        "vy": -0.03586547423274508,
+        "wz": 1.9431117555962957e-05,
+        "cross": 0.3071237883465548,
+        "park_drift": 0.010960416105967164,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.87680265242671,
+        "box_hits": 0,
+        "grip": 0.0016533822037154192
+      },
+      {
+        "cmd": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.1744766339948249,
+        "vy": -0.03232334236251518,
+        "wz": 3.7579100810042573e-06,
+        "cross": 0.28532846030593706,
+        "park_drift": 0.0051709155456569735,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.639390006563468,
+        "box_hits": 0,
+        "grip": 0.0016396053913892085
+      },
+      {
+        "cmd": [
+          0.2,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.2100059335043226,
+        "vy": -0.031870417552213315,
+        "wz": 0.0009452655977558027,
+        "cross": 0.28154042183219985,
+        "park_drift": 0.006755310890859669,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.10288349406725114,
+        "box_hits": 0,
+        "grip": 0.0016048506916700213
+      },
+      {
+        "cmd": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.26333862058120866,
+        "vy": -0.03494342774120834,
+        "wz": -0.00042894902284769707,
+        "cross": 0.32363190285624577,
+        "park_drift": 0.02334128709196053,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.1058828936472574,
+        "box_hits": 0,
+        "grip": 0.0016198531204778008
+      },
+      {
+        "cmd": [
+          0.3,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.30907032777953153,
+        "vy": -0.03858020504781288,
+        "wz": -0.00012366312208372346,
+        "cross": 0.36271235308689664,
+        "park_drift": 0.0020582857530483285,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.4290653672013273,
+        "box_hits": 0,
+        "grip": 0.0016305959980991837
+      },
+      {
+        "cmd": [
+          0.35,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "vx": 0.3651892955930764,
+        "vy": -0.03564362656402725,
+        "wz": 0.0005377964327944514,
+        "cross": 0.34493473536731833,
+        "park_drift": 0.014276636304529246,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.9858309783521019,
+        "box_hits": 0,
+        "grip": 0.0016721722660928764
+      },
+      {
+        "cmd": [
+          0.4,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 0.0,
+        "settled_xy": [
+          4.221717606416399,
+          -0.3986817739379902
+        ],
+        "vx": 0.42168185284474613,
+        "vy": -0.035489719580192224,
+        "wz": 0.00012648304943445568,
+        "cross": 0.3375123146210109,
+        "park_drift": 0.0051893348239681805,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 1.3046580780406842,
+        "box_hits": 0,
+        "grip": 0.0017123619932487603
+      }
+    ],
+    "after": [
+      {
+        "speed_mps": 0.1,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.6471822567977314,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.010909010503793209,
+        "vx_mps": 0.10279113191635485,
+        "speed_error_mps": 0.0027911319163548415,
+        "vy_mps": -0.002262144608837414,
+        "max_cross_track_m": 0.04605402370838073,
+        "parked_drift_m": 0.009620489110088271,
+        "end_position_m": [
+          1.0818828692350377,
+          -0.013190330355904334
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.15,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.653779042452378,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.005910319268829955,
+        "vx_mps": 0.15144501497503282,
+        "speed_error_mps": 0.0014450149750328267,
+        "vy_mps": -0.0021347027168484994,
+        "max_cross_track_m": 0.046218143932395345,
+        "parked_drift_m": 0.005715584799528938,
+        "end_position_m": [
+          1.5453726557961802,
+          -0.024086121561840913
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.2,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.6290575850683924,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.01765687691101923,
+        "vx_mps": 0.2018860171049179,
+        "speed_error_mps": 0.0018860171049178975,
+        "vy_mps": -0.005045125360699453,
+        "max_cross_track_m": 0.047264183200696946,
+        "parked_drift_m": 0.019051632620909937,
+        "end_position_m": [
+          1.949957177521782,
+          -0.06078305168835468
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.25,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.6222165369236194,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.04491529061084902,
+        "vx_mps": 0.2529699370242817,
+        "speed_error_mps": 0.0029699370242817213,
+        "vy_mps": -0.001925041978358544,
+        "max_cross_track_m": 0.047120147861732326,
+        "parked_drift_m": 0.006988244632085697,
+        "end_position_m": [
+          2.5338317920194853,
+          -0.034587569871145196
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.3,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.637755936419634,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.038648469526294166,
+        "vx_mps": 0.3031781185687296,
+        "speed_error_mps": 0.0031781185687296265,
+        "vy_mps": -0.0012066555171480978,
+        "max_cross_track_m": 0.050105597262309,
+        "parked_drift_m": 0.019119598604516237,
+        "end_position_m": [
+          2.9846729686510414,
+          -0.05984690413866514
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.35,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.6333762026502407,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.0036546361587354447,
+        "vx_mps": 0.34881736251676254,
+        "speed_error_mps": -0.0011826374832374364,
+        "vy_mps": -0.004249229931815226,
+        "max_cross_track_m": 0.060367018032475905,
+        "parked_drift_m": 0.012473262388536606,
+        "end_position_m": [
+          3.490246047091489,
+          -0.05552997295815569
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.4,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 1.6743604376789403,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.007627544253766247,
+        "vx_mps": 0.40107513426243596,
+        "speed_error_mps": 0.0010751342624359395,
+        "vy_mps": -0.0010860198413662273,
+        "max_cross_track_m": 0.04949187768163746,
+        "parked_drift_m": 0.0036532599465866275,
+        "end_position_m": [
+          4.009256412583941,
+          -0.04045218571150288
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      }
+    ],
+    "raw_after": "out/straight-cal/final-empty-park"
+  },
+  "1kg": {
+    "before": [
+      {
+        "cmd": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          1.1927530251353797,
+          -0.35040150938357356
+        ],
+        "vx": 0.11780197329926088,
+        "vy": -0.03668545892335421,
+        "wz": 0.00020542273096209548,
+        "cross": 0.31196084511762495,
+        "park_drift": 0.008088071273654072,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.742906438011493,
+        "box_hits": 0,
+        "grip": 0.0024049508829904697,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9505786676203029
+      },
+      {
+        "cmd": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          1.6791753408096888,
+          -0.34295184438676923
+        ],
+        "vx": 0.1679518516261619,
+        "vy": -0.034271620603359414,
+        "wz": -0.00017132201865899428,
+        "cross": 0.30267244634595236,
+        "park_drift": 0.004618659113735904,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.6156447786119797,
+        "box_hits": 0,
+        "grip": 0.002379031833795119,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9431936246441321
+      },
+      {
+        "cmd": [
+          0.2,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          2.1239553373563647,
+          -0.32213686211867054
+        ],
+        "vx": 0.21260665002011334,
+        "vy": -0.031189733926652596,
+        "wz": 0.00019729787588338224,
+        "cross": 0.27883102873438836,
+        "park_drift": 0.006935748273599672,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.014925396704361767,
+        "box_hits": 0,
+        "grip": 0.0023317184093231886,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9328852338628418
+      },
+      {
+        "cmd": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          2.577048189464455,
+          -0.39849504791071627
+        ],
+        "vx": 0.25797529158095744,
+        "vy": -0.03641011615221701,
+        "wz": -2.0141924473589836e-05,
+        "cross": 0.3356238147034687,
+        "park_drift": 0.009364903663957976,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.1068952856784632,
+        "box_hits": 0,
+        "grip": 0.0023517669684938033,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9342404098088044
+      },
+      {
+        "cmd": [
+          0.3,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          3.0345737065940943,
+          -0.4578429079977015
+        ],
+        "vx": 0.30683517279402045,
+        "vy": -0.04049256697994993,
+        "wz": -0.00012310335542269242,
+        "cross": 0.37476248817271984,
+        "park_drift": 0.0053801684246376985,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.4088633894734466,
+        "box_hits": 0,
+        "grip": 0.0023791245021719943,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9347160062879588
+      },
+      {
+        "cmd": [
+          0.35,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          3.5977181548125343,
+          -0.4285254534870248
+        ],
+        "vx": 0.35993405484092156,
+        "vy": -0.03871350098494952,
+        "wz": 5.261855184498776e-06,
+        "cross": 0.35652404628377005,
+        "park_drift": 0.005526899561360106,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.7748314494152785,
+        "box_hits": 0,
+        "grip": 0.0023806209071082413,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.938193744548861
+      },
+      {
+        "cmd": [
+          0.4,
+          0.0,
+          0.0
+        ],
+        "frames": 901,
+        "ok": true,
+        "box": true,
+        "mass": 1.0,
+        "settled_xy": [
+          4.140276470929679,
+          -0.41040642208337125
+        ],
+        "vx": 0.4143366107904513,
+        "vy": -0.035833880598763294,
+        "wz": -9.571353450677715e-05,
+        "cross": 0.3380909840445094,
+        "park_drift": 0.020715510310161386,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 1.0897521628018596,
+        "box_hits": 0,
+        "grip": 0.0024171383954976066,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9393186456027895
+      }
+    ],
+    "after": [
+      {
+        "speed_mps": 0.1,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.397809172200522,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.010898981823262367,
+        "vx_mps": 0.10130168366980989,
+        "speed_error_mps": 0.001301683669809886,
+        "vy_mps": 0.001680281297213552,
+        "max_cross_track_m": 0.046174322338059307,
+        "parked_drift_m": 0.005203044265928208,
+        "end_position_m": [
+          1.0246926944972732,
+          0.016872522698577287
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.15,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.406565111385492,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.004018582086795013,
+        "vx_mps": 0.1508119417064606,
+        "speed_error_mps": 0.0008119417064605949,
+        "vy_mps": 7.832879015654572e-05,
+        "max_cross_track_m": 0.04556475031255318,
+        "parked_drift_m": 0.006163752373319123,
+        "end_position_m": [
+          1.4858922713679295,
+          -0.009428451186475005
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.2,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.382957340427911,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.009155398320376231,
+        "vx_mps": 0.20448246726234334,
+        "speed_error_mps": 0.0044824672623433315,
+        "vy_mps": 0.0015691816081513283,
+        "max_cross_track_m": 0.04492323885619663,
+        "parked_drift_m": 0.004133319617720991,
+        "end_position_m": [
+          2.00977846961252,
+          0.0014909926361889726
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.25,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.336818890667243,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.017672360175364152,
+        "vx_mps": 0.24889312100964356,
+        "speed_error_mps": -0.0011068789903564413,
+        "vy_mps": -0.0010206620490632687,
+        "max_cross_track_m": 0.047049240031508816,
+        "parked_drift_m": 0.0023216607055419575,
+        "end_position_m": [
+          2.4812818592572894,
+          -0.025312908155884186
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.3,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.333776010326515,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.030992677727198596,
+        "vx_mps": 0.30301367252804745,
+        "speed_error_mps": 0.003013672528047462,
+        "vy_mps": 0.0008582305853867741,
+        "max_cross_track_m": 0.04974339865106128,
+        "parked_drift_m": 0.0037447617470940534,
+        "end_position_m": [
+          2.989651764872495,
+          -0.006942898700347205
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.35,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.397629234854817,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.001847279334528126,
+        "vx_mps": 0.3543134057652868,
+        "speed_error_mps": 0.004313405765286826,
+        "vy_mps": -0.0009307823189523672,
+        "max_cross_track_m": 0.05028100062892042,
+        "parked_drift_m": 0.012655598244313048,
+        "end_position_m": [
+          3.4938303317162025,
+          -0.03426484960930368
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.4,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 2.397544551102199,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "final_ankle_gap_m": 0.01831394982959676,
+        "vx_mps": 0.3979970338056613,
+        "speed_error_mps": -0.0020029661943387067,
+        "vy_mps": 0.0024796677533388285,
+        "max_cross_track_m": 0.050743677843225185,
+        "parked_drift_m": 0.0023054038774656866,
+        "end_position_m": [
+          3.9706499301079567,
+          -0.028912159772142166
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      }
+    ],
+    "raw_after": "out/straight-cal/final-1kg"
+  },
+  "transfer-10kg": {
+    "before": [
+      {
+        "cmd": [
+          0.1,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          0.25764071061745086,
+          -0.2597561624841196
+        ],
+        "vx": 0.027468030426667265,
+        "vy": -0.024809126450454477,
+        "wz": -3.0778703449790716e-05,
+        "cross": 0.2202923335933936,
+        "park_drift": 0.006010986570521628,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.10123246953902139,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9507424431172602,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.15,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          0.5404782557127383,
+          -0.29184513341379614
+        ],
+        "vx": 0.061575533369486846,
+        "vy": -0.028064288618326456,
+        "wz": -0.0004037283110866757,
+        "cross": 0.2426221699636083,
+        "park_drift": 0.05042881186862502,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.023188974933683344,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9402038303538802,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.2,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          0.8849111543478301,
+          -0.32048288771354416
+        ],
+        "vx": 0.09309284549042414,
+        "vy": -0.032340231105196286,
+        "wz": -0.0014008149546806724,
+        "cross": 0.2790781638561169,
+        "park_drift": 0.04681942691358706,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.12289617974380795,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9381265675947691,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          1.3042724075628653,
+          -0.43727015937099917
+        ],
+        "vx": 0.1319294661779175,
+        "vy": -0.04324299473001882,
+        "wz": -3.9975295070251764e-05,
+        "cross": 0.37345897668150907,
+        "park_drift": 0.008064991236836903,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.1047825112040823,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9393321630101319,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.3,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          2.2451279646564126,
+          -0.5949645970673796
+        ],
+        "vx": 0.19055249160127066,
+        "vy": -0.05257528448705587,
+        "wz": -0.00035865268191349366,
+        "cross": 0.4497919437621099,
+        "park_drift": 0.15648165198561825,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": -0.0071917366391434446,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9300552193657562,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.35,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          2.5984503598063355,
+          -0.5733730701559017
+        ],
+        "vx": 0.23812959647455303,
+        "vy": -0.052786172313368185,
+        "wz": -1.104258586278872e-06,
+        "cross": 0.4602525591678762,
+        "park_drift": 0.09667126997592398,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.38742969059706195,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9191826249974314,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      },
+      {
+        "cmd": [
+          0.4,
+          0.0,
+          0.0
+        ],
+        "frames": 1351,
+        "ok": true,
+        "box": true,
+        "mass": 10.0,
+        "settled_xy": [
+          2.9561941797753613,
+          -0.5609080859597978
+        ],
+        "vx": 0.29814220851604395,
+        "vy": -0.05512944739692241,
+        "wz": -8.370589247083996e-05,
+        "cross": 0.47279274738571164,
+        "park_drift": 0.009589072263201048,
+        "rub": 0,
+        "ground": 0,
+        "yaw_deg": 0.809171885752559,
+        "box_hits": 0,
+        "grip": 0.004966117891226795,
+        "box_ground": 0,
+        "body_ground": 0,
+        "resets": 0,
+        "last_z": 0.9432862476159405,
+        "transfer": {
+          "start_s": 5.0,
+          "fully_transferred_s": 5.24,
+          "initial_upward_force_per_grip_n": 49.050000000000004,
+          "method": "Smooth withdrawal of separate vertical support at both added-mass centres"
+        },
+        "wrist_kg_before": 0.6499224299888237,
+        "wrist_kg_after": 10.55987579456883
+      }
+    ],
+    "after": [
+      {
+        "speed_mps": 0.1,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.03282264004868555,
+        "vx_mps": 0.10025871075038606,
+        "speed_error_mps": 0.0002587107503860542,
+        "vy_mps": 0.001765827034253659,
+        "max_cross_track_m": 0.061762628626905035,
+        "parked_drift_m": 0.005615642728048385,
+        "end_position_m": [
+          0.9539420676866264,
+          0.027551047679213028
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.15,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.01306360214435448,
+        "vx_mps": 0.15017798012198338,
+        "speed_error_mps": 0.00017798012198338986,
+        "vy_mps": -0.0009520022228850879,
+        "max_cross_track_m": 0.06153961122851474,
+        "parked_drift_m": 0.007490211764739046,
+        "end_position_m": [
+          1.4754585147308992,
+          0.0046732618629178185
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.2,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.008048726403830883,
+        "vx_mps": 0.20070777828092834,
+        "speed_error_mps": 0.0007077782809283284,
+        "vy_mps": 0.00012213327082846755,
+        "max_cross_track_m": 0.06163702263457633,
+        "parked_drift_m": 0.0033938157701409065,
+        "end_position_m": [
+          1.9617896039693026,
+          0.010062016730542994
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.25,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.0502590387296276,
+        "vx_mps": 0.25070973912215616,
+        "speed_error_mps": 0.0007097391221561611,
+        "vy_mps": -0.0006046925687664531,
+        "max_cross_track_m": 0.06159609339554385,
+        "parked_drift_m": 0.01340735709339032,
+        "end_position_m": [
+          2.8155600649313657,
+          -0.04905073003419674
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.3,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.015616642135929063,
+        "vx_mps": 0.300272117483103,
+        "speed_error_mps": 0.0002721174831030182,
+        "vy_mps": 0.0008723419309989425,
+        "max_cross_track_m": 0.06694641596536716,
+        "parked_drift_m": 0.0038336744005079953,
+        "end_position_m": [
+          2.9573611448903705,
+          0.0008211791253494929
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.35,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.03701139041368828,
+        "vx_mps": 0.3504885092022763,
+        "speed_error_mps": 0.0004885092022763327,
+        "vy_mps": 0.0002645052116780888,
+        "max_cross_track_m": 0.06666332551575113,
+        "parked_drift_m": 0.006710040126127492,
+        "end_position_m": [
+          3.553533835266015,
+          0.002388113338265857
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      },
+      {
+        "speed_mps": 0.4,
+        "completed": true,
+        "physics_resets": 0,
+        "nonfoot_contacts": 0,
+        "foot_rubs": 0,
+        "grip_max_mm": 4.9347582788842095,
+        "box_contacts": 0,
+        "box_ground": 0,
+        "transfer": {
+          "passed": true,
+          "completed": true,
+          "continuous_50hz_clock": true,
+          "pre_transfer_stable": true,
+          "physics_resets": 0,
+          "transfer_start_s": 5.0,
+          "full_load_s": 5.24,
+          "stable_at_s": 8.980000000000004,
+          "settle_from_start_s": 3.980000000000004,
+          "settle_from_full_load_s": 3.7400000000000038,
+          "sustained_hold_s": 3.020000000000472,
+          "foot_horizontal_max_mm": [
+            0.7588231702778795,
+            0.5931738391660579
+          ],
+          "foot_vertical_max_mm": [
+            0.15070631706409765,
+            0.20922119777999626
+          ],
+          "feet_min_normal_fraction": [
+            0.4387937462202495,
+            0.3417453575485051
+          ],
+          "grip_peak_mm": 4.9347582788842095,
+          "foot_rub_steps": 0,
+          "box_contact_steps": 0,
+          "root_net_xy_mm": [
+            16.678910652717907,
+            26.78219523764921
+          ],
+          "final_arm_max_range_deg": 0.2734661800320932,
+          "final_chest_mean_deg": [
+            -0.7617646190938485,
+            1.1720153934515114
+          ],
+          "final_chest_range_deg": [
+            0.11279775165514239,
+            0.018617337876759787
+          ],
+          "final_box_mean_deg": [
+            1.1818791514574591,
+            1.7723262993910145,
+            -2.1216229738982846
+          ],
+          "final_box_range_deg": [
+            0.017387358220488647,
+            0.6412983766157467,
+            0.05214232393106988
+          ],
+          "final_wrist_mean_n": 104.53397118475696,
+          "final_wrist_range_n": 2.3981586793740632,
+          "final_filtered_wrist_n": 104.47652362274708,
+          "final_estimated_total_kg": 10.650002408027225,
+          "final_shift_reference_mm": -43.02760564947431,
+          "limits": {
+            "window_s": 1.0,
+            "angular_range_deg": 1.0,
+            "position_range_mm": 5.0,
+            "wrist_range_n": 8.0,
+            "ankle_displacement_mm": 5.0,
+            "foot_min_normal_fraction": 0.1,
+            "grip_peak_mm": 15.0,
+            "sustained_hold_s": 2.0
+          }
+        },
+        "final_ankle_gap_m": 0.055624491856229,
+        "vx_mps": 0.39945468073990914,
+        "speed_error_mps": -0.0005453192600908818,
+        "vy_mps": 0.0011666214257576146,
+        "max_cross_track_m": 0.06762789908467512,
+        "parked_drift_m": 0.008541118279309565,
+        "end_position_m": [
+          4.123727247436285,
+          -0.004085673150699437
+        ],
+        "speed_tracking_passed": true,
+        "park_drift_passed": true
+      }
+    ],
+    "raw_after": "out/straight-cal/final-transfer-10kg"
+  }
+}

@@ -1,0 +1,12 @@
+.venv/
+.work/
+out/
+dist/
+__pycache__/
+.DS_Store
+.vscode/
+Up_and_Down_Stairs1/
+Up_and_Down_Stairs2/
+training_archive/
+reference_54K/
+reference_54k/

@@ -174,3 +174,8 @@ WALKAMP 状态下可向 `/wbc/cmd_vel` 发布 `geometry_msgs/Twist`：
 - 本包：`real_wbc/node.py`（按键与命令话题）、`real_wbc/control.py`（硬件周期与策略）、`bundle/contract.json`（关节顺序、Q0、Kp/Kd、动作缩放）、`run_real.sh`
 - Dex-RL：`Deploy_Tienkung/common/joystick.py`（`joy_map.b` 触发 WALKAMP）、`Deploy_Tienkung/common/robot_interface.py`、`docs/REAL_ROBOT_DEPLOY.md`
 - 现场：`/home/ubuntu/start_wbc_real.sh`、`/home/ubuntu/wbc_move.py`、`/home/ubuntu/wbc_venv`
+
+---
+
+Ciallo～(∠・ω< )⌒☆！ **Powered by Loong**
+📬 Contact: [luckylhf@126.com](mailto:luckylhf@126.com)

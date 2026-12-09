@@ -43,8 +43,7 @@
       "physics_resets": 0
     },
     "keyboard_W_and_R_checked": [
-      "native",
-      "legacy-stand"
+      "native"
     ],
     "live": {
       "simulated_s": 46,
@@ -107,8 +106,7 @@
     "models_statically_compiled": 5,
     "physics_steps": 0
   },
-  "reference_54k_relocation": {
-    "directory": "reference_54k",
+  "acceptance_evidence": {
     "before_after_keyboard_replay": {
       "native": {
         "frames": 600,

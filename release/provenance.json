@@ -28,12 +28,6 @@
     "realtime/carry_loaded_omni_calibration.json": "185b2e55815627a61757eb30213d58e4722e3989a0ec760335d2572df44f4f1f"
   },
   "platform_tested": "macOS-27.2.1-arm64-arm-64bit",
-  "keyboard_standing_pose": {
-    "file": "reference_54k/standing_pose_54k.json",
-    "sha256": "ebe171a3ddd16458acf34dc35d297038349b3eb88778e1db7644b5152276906a",
-    "source": "Dex-WBC-Locomotion-Sim-31axis/baseline/bundle/contract.json default_q (iteration 54000)",
-    "purpose": "Explicit --legacy-stand option. Native 100K is the default."
-  },
   "local_calibration": {
     "date": "2026-12-07",
     "modes": [

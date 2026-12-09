@@ -43,11 +43,7 @@ class Session:
         self.reset(initial=True)
 
     def plan(self):
-        planner = OmniPreview
-        if self.args.legacy_stand:
-            from reference_54k.keyboard import KeyboardPreview
-            planner = KeyboardPreview
-        preview = planner(json.loads(CALIBRATION.read_text()), json.loads(OMNI_OPTIONS.read_text()))
+        preview = OmniPreview(json.loads(CALIBRATION.read_text()), json.loads(OMNI_OPTIONS.read_text()))
         ctl, plant = initialize(preview, self.out, HORIZON)
         writable_reference(ctl)
         return preview, ctl, plant
@@ -216,7 +212,6 @@ class Session:
 def argument_parser(description=__doc__):
     p = argparse.ArgumentParser(description=description)
     p.add_argument('--out', type=Path, help='Record folder; omit to keep artefacts in a temp dir')
-    p.add_argument('--legacy-stand', action='store_true', help='Use the optional legacy standby reference.')
     p.add_argument('--speed', type=float, default=0., help='Initial forward speed in m/s')
     p.add_argument('--script', default='',
                    help='Timed commands for hands-free runs: "t:vx" or "t:vx/vy/wz", e.g. "6:0.1,14:0,20:0/0.2"')

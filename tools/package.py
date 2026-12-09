@@ -11,7 +11,6 @@ CONTENTS = (
     'README.md', 'install.sh', 'run.sh', 'requirements.txt', 'gait.py', 'command.py',
     'run_real.sh', 'real_wbc', 'ros_ws', 'ros_sim', 'terrain', 'bundle', 'dex_mimic',
     'realtime', 'tools', 'release', 'licenses', 'packages',
-    'reference_54k/__init__.py', 'reference_54k/keyboard.py', 'reference_54k/standing_pose_54k.json',
     'verification/gbtc_64.npz', 'verification/straight/RESULTS.md',
 )
 NAME = 'Dex-WBC-Locomotion-Sim-31axis-NewPD-100K'

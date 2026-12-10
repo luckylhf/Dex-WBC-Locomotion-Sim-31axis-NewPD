@@ -57,7 +57,7 @@
       "reference_sha256": {
         "common/body_id_map.py": "f428dc839262b0c799e8820070b12c24e002e127e44a814bb935eb92379d5f59",
         "common/robot_interface.py": "4e2c645123c352ee176442ee37b14b802f388dd7f870e6bf913f38ae7d503b1a",
-        "common/joystick.py": "87bbc53860a3d2156ec5a8e8af917ad1f626bab5f10512dce9375568764087ac",
+        "common/joystick.py": "80d0582276f1c40c35fdf3869830e74578c1caa91cb197f86c5a373b9349ba76",
         "policy/stop/fsm_stop.py": "8986f11bc77e9a42d528f4618571f9742f278bf1ef7694e406463813662457f8",
         "policy/zero/fsm_zero.py": "f3552261e9a91023572468a3caa598e8464a4716bf8586b6647f85777fa983b4",
         "lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb": "18e982228ad6cdec325ae9f2882f4c8dafd5a78ceb7e6dc106c92457f037a8b1",

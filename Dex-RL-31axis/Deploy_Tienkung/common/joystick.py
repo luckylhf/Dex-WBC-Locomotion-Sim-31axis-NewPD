@@ -85,7 +85,7 @@ class JoystickHumanoid:
     def _load_config(self, config_path: str = ''):
         """加载YAML配置文件"""
         if not config_path:
-            config_path = os.path.join('.', "config", "dex_config.yaml")
+            config_path = os.path.join(os.path.dirname(__file__), '..', 'config', 'dex_config_real.yaml')
 
         with open(config_path, 'r') as file:
             config = yaml.safe_load(file)

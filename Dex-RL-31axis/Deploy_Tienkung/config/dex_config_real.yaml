@@ -91,6 +91,10 @@ robot_interface:
   - 0.0
   - 0.0
   - 0.0
+  # 这里保留旧 Dex-RL 的反馈电流转力矩系数，单位 N·m/A。
+  # NewPD 默认使用 real_wbc/torque_scale.py 的 sdk 档，按 CAN ID 覆盖本字段。
+  # 单独传入 --config 指定文件时，仍使用 sdk 档。
+  # --ct-scale-profile config 使用这里的值，--ct-scale-profile legacy 使用代码里的旧表。
   ct_scale:
   - 2.1
   - 2.1

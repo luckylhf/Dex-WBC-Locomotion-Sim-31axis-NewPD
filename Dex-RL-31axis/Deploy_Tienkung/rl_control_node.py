@@ -95,8 +95,14 @@ class XMIGCSControlNode(Node):
 
     def _load_config(self):
         """加载配置文件"""
+        if self.sim_override:
+            raise ValueError(
+                'The standalone Dex-RL simulator requires the original 29-axis deployment. '
+                'From the NewPD root, run ./run.sh keyboard or '
+                './ros_sim/run.sh --viewer --out out/ros-01 (run ./ros_sim/run.sh build first).'
+            )
         # 获取包路径
-        config_name = 'dex_config_sim.yaml' if self.sim_override else 'dex_config_real.yaml'
+        config_name = 'dex_config_real.yaml'
         default_config = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config', config_name)
         if not os.path.isfile(default_config):
             from ament_index_python.packages import get_package_share_directory

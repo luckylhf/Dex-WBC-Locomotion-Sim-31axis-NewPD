@@ -6,14 +6,14 @@
 
 默认通过 `run_real.sh` 启动 shadow，按 D 后校验反馈并计算控制目标。真机命令发布和控制权切换按 NewPD 的部署说明操作。真机回零为 D、默认接入为 B、正常启用时锁姿为 C。[NewPD 真机入口与按键](../../README.md#真机部署)
 
-独立 `rl_control` 节点内的策略和 `dex_config_sim.yaml` 属于原生 29 轴部署。此副本中的 `rl_control_node.py` 会拒绝独立入口并提示使用 NewPD。 [入口检查](rl_control_node.py)
+独立 `rl_control` 和旧版策略需要原生 29 轴 Dex-RL 部署包。从 NewPD 根目录运行 `./run.sh keyboard` 启动原生仿真。ROS 仿真先运行 `./ros_sim/run.sh build` 构建消息，再运行 `./ros_sim/run.sh --viewer --out out/ros-01`。真机入口为 `./run_real.sh`。[仿真与真机入口](../../README.md)
 
 ## 主要目录
 
 - `FSM/` 保存状态机与状态定义。
 - `policy/` 保存状态配置和原驱动策略文件。NewPD 复用 STOP 和 ZERO 接口。
 - `common/` 保存机器人接口、数据与手柄输入。
-- `config/` 保存驱动配置模板。
+- `config/` 保存 31 轴真机配置模板 `dex_config_real.yaml`。
 - `lib/24/` 保存配套 Jazzy 消息包和 Python 3.12 SPT wheel。
 
 ## 许可证

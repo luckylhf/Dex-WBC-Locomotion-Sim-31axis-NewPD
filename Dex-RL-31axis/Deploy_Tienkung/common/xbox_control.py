@@ -87,7 +87,7 @@ class XBOXController:
     def _load_config(self, config_path: str = ''):
         try:
             if not config_path:
-                config_path = os.path.join('.', 'config', 'dex_config.yaml')
+                config_path = os.path.join(os.path.dirname(__file__), '..', 'config', 'dex_config_real.yaml')
             with open(config_path, 'r') as f:
                 cfg = yaml.safe_load(f) or {}
             xbox_cfg = cfg.get('xbox', {})

@@ -1,6 +1,6 @@
 # NewPD 真机部署说明
 
-适用环境为天工 Dex 本体板（x86_64、Ubuntu 24.04、ROS 2 Jazzy），配合厂商 `body_control`、`joystick`、31 轴 Dex-RL 驱动和本包 `real_wbc`。厂商硬件工作区和本机标定由现场提供。旧现场的 `/home/ubuntu/start_wbc_real.sh` 与 `/home/ubuntu/wbc_move.py` 是独立工具。本包入口为 `run_real.sh`。
+适用环境为天工 Dex 本体板（x86_64、Ubuntu 24.04、ROS 2 Jazzy），配合仓库和发行压缩包内的 `Dex-RL-31axis/` 驱动、本包 `real_wbc`，以及厂商 `body_control` 和 `joystick`。厂商 XOS 硬件工作区和本机标定由现场提供。旧现场的 `/home/ubuntu/start_wbc_real.sh` 与 `/home/ubuntu/wbc_move.py` 是独立工具。本包入口为 `run_real.sh`。
 
 ## 1. 上机前的三项前提
 
@@ -64,10 +64,10 @@
 
 `install.sh` 和随包离线 wheel 供 **Python 3.11 仿真**使用。真机与 shadow 使用 **Jazzy 的 CPython 3.12**，并从厂商工作区加载 ROS 消息。真机依赖清单固定使用 MuJoCo **3.11.0** 读取 100K MJB。Dex-RL 自身的 `Deploy_Tienkung/requirements_24.txt` 固定为 3.8.0，应使用本包的真机清单建立独立环境。
 
-从本包根目录运行。发行压缩包通过 `--dex-rl-root` 使用单独配套的 31 轴驱动，驱动根目录应包含 `Deploy_Tienkung/`。将示例路径替换成现场实际的驱动根目录、标定文件和厂商工作区，然后在运行节点的同一用户环境下执行。 [配套驱动关键文件校验](../release/provenance.json)
+从本包根目录运行，按下方示例将 `DRIVER_ROOT` 指向随包驱动。`--dex-rl-root` 接收包含 `Deploy_Tienkung/` 的根目录。将标定文件、Python 环境和 XOS 工作区路径按现场调整，再以运行节点的用户准备环境。[随包驱动](../Dex-RL-31axis/Deploy_Tienkung/README.md) · [驱动关键文件校验](../release/provenance.json)
 
 ```bash
-export DRIVER_ROOT=/home/ubuntu/Dex-RL-31axis
+export DRIVER_ROOT="$PWD/Dex-RL-31axis"
 export ROBOT_CONFIG=/home/ubuntu/robot_config/dex31_calibrated.yaml
 export DEX_WBC_REAL_PYTHON=/home/ubuntu/wbc_venv/bin/python
 source /opt/ros/jazzy/setup.bash
@@ -79,7 +79,7 @@ source /home/ubuntu/xos/install/setup.bash
 "$DEX_WBC_REAL_PYTHON" -m pip check
 ```
 
-目标 31 轴驱动随附的 Jazzy 消息包为 `Deploy_Tienkung/lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb`。现场已能加载厂商对应的 `bodyctrl_msgs` 时沿用现场消息环境。现场离线安装需预先准备清单和依赖所需的 CPython 3.12 wheel。厂商 `body_control` 和 `joystick` 随机器人工作区提供。NewPD 调用外置驱动接口，接管时只启动厂商硬件层和 NewPD，避免启动原生 Dex-RL `rl_control`。
+随包驱动的 Jazzy 消息包为 `Deploy_Tienkung/lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb`。现场已能加载厂商对应的 `bodyctrl_msgs` 时沿用现场消息环境。现场离线安装需预先准备清单和依赖所需的 CPython 3.12 wheel。厂商 `body_control` 和 `joystick` 随机器人工作区提供。运行 `run_real.sh` 时，NewPD 直接从指定目录导入驱动源码。接管时只启动厂商硬件层和 NewPD。
 
 先执行离线预检。它会检查 Python 与 Jazzy、ROS 消息类型支持、SPT 解算器加载、驱动接口、31 轴映射、STOP/ZERO 配置和 100K 模型回放。它不创建 ROS 节点、订阅或电机命令发布端。
 
@@ -135,7 +135,7 @@ C  → 正常启用时切 STOP，锁存当前姿态
 - **锁姿增益**采用 `bundle/contract.json` 的 31 轴 Kp/Kd，与 NewPD 仿真按 C、真机 ZERO 和 WBC 相同。启动时由 NewPD 加载这组增益，真机脚踝仍经串并联换算。
 - **ZERO 就绪**要求插值完成，腿、腰、头、臂和 IMU 的反馈年龄均 ≤ 0.10 s，最大位置误差 ≤ 0.10 rad、最大速度 ≤ 0.20 rad/s，并连续满足 0.20 s。就绪前触发接入需松开按键后重按。若 `zero.yaml` 使用默认 `interp_step=0.001`、`interp_max=0.9`，100 Hz 下插值约 9 s。
 - **手柄失联或控制故障**会撤销 WBC。此前已尝试下发且命令端仍独占时，故障路径尝试发送仅阻尼命令 `Kp=0/Kd=1`。恢复需要新鲜反馈、新的 D 按键边沿进入 ZERO，待就绪后再按接入键。手柄反馈超时为 0.3 s。驱动报告非零电机错误时会保留错误码供现场查询。
-- **位置限位**由 100K 策略运行时对全部 31 轴的串联关节位置目标实施。外置驱动在完成零位、轴向和脚踝转换后，按本机配置的 `clip_actions` 决定是否在电机坐标下额外限幅。该开关和标定由现场配置提供。
+- **位置限位**由 100K 策略运行时对全部 31 轴的串联关节位置目标实施。Dex-RL 驱动在完成零位、轴向和脚踝转换后，按本机配置的 `clip_actions` 决定是否在电机坐标下额外限幅。该开关和标定由现场配置提供。
 
 ## 5. SBUS 轴映射
 

@@ -10,4 +10,4 @@
 
 空手平地仿真、ROS 遥控和真机空手接口读取同一组前进和全向标定。[空手平地验证](../verification/straight/RESULTS.md)
 
-真机使用单独提供的 31 轴 Dex-RL 驱动。`provenance.json` 中的驱动校验路径相对于 `DRIVER_ROOT/Deploy_Tienkung`，用于核对配套代码和 Jazzy SPT wheel。各机器人的现场 YAML 单独标定。[真机预检与启动](../real_wbc/REAL_ROBOT_DEPLOY.md#3-准备-jazzy-环境并预检)
+仓库和发行压缩包根目录均包含 `Dex-RL-31axis/`。`provenance.json` 中的驱动校验路径相对于 `Dex-RL-31axis/Deploy_Tienkung`，用于核对驱动关键文件。现场提供厂商 XOS 工作区和各机器人的标定 YAML。[随包驱动](../Dex-RL-31axis/Deploy_Tienkung/README.md) · [真机预检与启动](../real_wbc/REAL_ROBOT_DEPLOY.md#3-准备-jazzy-环境并预检)

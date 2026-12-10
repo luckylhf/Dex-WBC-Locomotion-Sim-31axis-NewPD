@@ -9,7 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 CONTENTS = (
     'README.md', 'install.sh', 'run.sh', 'requirements.txt', 'gait.py', 'command.py',
-    'run_real.sh', 'real_wbc', 'ros_ws', 'ros_sim', 'terrain', 'bundle', 'dex_mimic',
+    'run_real.sh', 'real_wbc', 'Dex-RL-31axis', 'ros_ws', 'ros_sim', 'terrain', 'bundle', 'dex_mimic',
     'realtime', 'tools', 'release', 'licenses', 'packages',
     'verification/gbtc_64.npz', 'verification/straight/RESULTS.md',
     'verification/straight/hand_q0_speeds.json', 'verification/straight/transfer_60s.json',

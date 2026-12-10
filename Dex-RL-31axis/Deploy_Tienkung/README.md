@@ -1,0 +1,21 @@
+# Dex-RL 31 轴 NewPD 配套驱动
+
+本目录提供 NewPD 真机使用的 31 轴电机 ID 映射、反馈接口、手柄输入、STOP/ZERO 状态和 SPT 踝部解算器。控制策略、关节增益和启动入口由 NewPD 提供。厂商 `body_control`、`joystick` 和本机标定由现场提供。
+
+从 NewPD 根目录准备 Ubuntu 24.04 / ROS 2 Jazzy 环境，并设置 `DRIVER_ROOT="$PWD/Dex-RL-31axis"`。将该路径通过 `--dex-rl-root` 传给预检和 `run_real.sh`，两者直接加载此目录中的驱动源码。`ROBOT_CONFIG` 指向现场的 31 轴标定文件。驱动随附的 `config/dex_config_real.yaml` 可作配置模板。[NewPD 真机预检与接管说明](../../real_wbc/REAL_ROBOT_DEPLOY.md)
+
+默认通过 `run_real.sh` 启动 shadow，按 D 后校验反馈并计算控制目标。真机命令发布和控制权切换按 NewPD 的部署说明操作。真机回零为 D、默认接入为 B、正常启用时锁姿为 C。[NewPD 真机入口与按键](../../README.md#真机部署)
+
+独立 `rl_control` 节点内的策略和 `dex_config_sim.yaml` 属于原生 29 轴部署。此副本中的 `rl_control_node.py` 会拒绝独立入口并提示使用 NewPD。 [入口检查](rl_control_node.py)
+
+## 主要目录
+
+- `FSM/` 保存状态机与状态定义。
+- `policy/` 保存状态配置和原驱动策略文件。NewPD 复用 STOP 和 ZERO 接口。
+- `common/` 保存机器人接口、数据与手柄输入。
+- `config/` 保存驱动配置模板。
+- `lib/24/` 保存配套 Jazzy 消息包和 Python 3.12 SPT wheel。
+
+## 许可证
+
+见 [LICENSE.txt](LICENSE.txt)。

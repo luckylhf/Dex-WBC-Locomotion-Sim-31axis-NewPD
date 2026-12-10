@@ -54,9 +54,10 @@ MuJoCo 窗口打开后，机器人原地站立。速度只在收到操作指令�
 
 ## 真机部署
 
-真机使用 x86_64 Ubuntu 24.04、ROS 2 Jazzy、CPython 3.12、MuJoCo 3.11.0，以及单独配套的 31 轴 Dex-RL 驱动和本机标定。发行压缩包提供 NewPD 入口与策略，驱动和厂商 ROS 工作区由现场提供。加载厂商消息环境后，将 `DEX_WBC_REAL_PYTHON` 指向独立真机环境的 Python，将 `DRIVER_ROOT` 与 `ROBOT_CONFIG` 分别指向配套驱动根目录和现场标定文件。
+真机使用 x86_64 Ubuntu 24.04、ROS 2 Jazzy、CPython 3.12 和 MuJoCo 3.11.0。仓库和发行压缩包均提供 `Dex-RL-31axis/` 驱动。现场提供厂商 XOS ROS 工作区和本机标定文件。先按部署说明安装真机 Python 依赖、加载厂商 ROS 环境，并设置 `DEX_WBC_REAL_PYTHON` 和 `ROBOT_CONFIG`。随后从本包根目录预检并启动。`run_real.sh` 按 `--dex-rl-root` 指定的路径加载驱动，依赖安装在启动前完成。[真机环境准备](real_wbc/REAL_ROBOT_DEPLOY.md#3-准备-jazzy-环境并预检)
 
 ```bash
+export DRIVER_ROOT="$PWD/Dex-RL-31axis"
 PYTHONNOUSERSITE=1 "$DEX_WBC_REAL_PYTHON" -m real_wbc.check_env --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
 ./run_real.sh --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
 ```

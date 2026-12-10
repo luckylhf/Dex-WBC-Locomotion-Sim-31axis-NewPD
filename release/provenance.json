@@ -52,7 +52,7 @@
     "platform": "Ubuntu 24.04 x86_64 with ROS 2 Jazzy and CPython 3.12",
     "runtime_requirements": "real_wbc/requirements.txt",
     "preflight": "python -m real_wbc.check_env",
-    "external_driver": {
+    "bundled_driver": {
       "directory": "Dex-RL-31axis/Deploy_Tienkung",
       "reference_sha256": {
         "common/body_id_map.py": "f428dc839262b0c799e8820070b12c24e002e127e44a814bb935eb92379d5f59",
@@ -60,6 +60,7 @@
         "common/joystick.py": "87bbc53860a3d2156ec5a8e8af917ad1f626bab5f10512dce9375568764087ac",
         "policy/stop/fsm_stop.py": "8986f11bc77e9a42d528f4618571f9742f278bf1ef7694e406463813662457f8",
         "policy/zero/fsm_zero.py": "f3552261e9a91023572468a3caa598e8464a4716bf8586b6647f85777fa983b4",
+        "lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb": "18e982228ad6cdec325ae9f2882f4c8dafd5a78ceb7e6dc106c92457f037a8b1",
         "lib/24/sptlib_python-0.1.0-cp312-cp312-linux_x86_64.whl": "69638e73e6cccfb1f3e8015b8c6e4ac7831b393d5b7c984a4d7d254867eeefc7"
       }
     },

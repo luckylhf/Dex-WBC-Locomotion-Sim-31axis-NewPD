@@ -36,12 +36,9 @@
 
 ### 2.4 启动顺序
 
-现场脚本 `start_wbc_real.sh` 曾在启动前检查 `proc_manager`。用本包入口操作时，按以下顺序接管，并用同一用户启动三个节点。旧现场以 root 运行。
+确认 `proc_manager` 已停止且原厂运控进程已退出后，按第 3 节运行 `./run_real.sh`。脚本通过 `real.launch.py` 检查旧运控和已有的话题端点，再启动厂商 `body_control` 和 `joystick`。四组电机、IMU 和手柄反馈到达后启动 31 轴 NewPD。30 秒未收到所需反馈时，launch 报出缺失话题并退出。面向真机下发的启动还会检查四组电机命令订阅端。
 
-1. 停止 `proc_manager` 并确认服务和运控进程均已退出。
-2. 在厂商工作区运行 `ros2 launch body_control body_control.launch.py`，等待 “All devices ready”。
-3. 在厂商工作区运行 `ros2 launch joystick joystick.launch.py`，确认有 `/sbus_data` 反馈。
-4. 用第 3 节的命令运行 NewPD shadow，按 D 触发反馈校验和控制计算。现场反馈和控制权核对完成后，退出 shadow，再用同一命令加 `--publish` 重新启动。
+分开调试时，在厂商环境运行 `ros2 launch body_control body_control.launch.py` 和 `ros2 launch joystick joystick.launch.py`，确认设备就绪和 `/sbus_data` 有反馈，再用 `./run_real.sh --controller-only` 启动 NewPD。用同一用户启动三个节点。旧现场以 root 运行。
 
 ### 2.5 副作用与已知边界
 
@@ -64,7 +61,7 @@
 
 `install.sh` 和随包离线 wheel 供 **Python 3.11 仿真**使用。真机与 shadow 使用 **Jazzy 的 CPython 3.12**，并从厂商工作区加载 ROS 消息。真机依赖清单固定使用 MuJoCo **3.11.0** 读取 100K MJB。Dex-RL 自身的 `Deploy_Tienkung/requirements_24.txt` 固定为 3.8.0，应使用本包的真机清单建立独立环境。
 
-从本包根目录运行，按下方示例将 `DRIVER_ROOT` 指向随包驱动。`--dex-rl-root` 接收包含 `Deploy_Tienkung/` 的根目录。将标定文件、Python 环境和 XOS 工作区路径按现场调整，再以运行节点的用户准备环境。[随包驱动](../Dex-RL-31axis/Deploy_Tienkung/README.md) · [驱动关键文件校验](../release/provenance.json)
+从本包根目录运行。启动默认选择随包驱动，也可用 `--dex-rl-root` 指定包含 `Deploy_Tienkung/` 的其他根目录。将标定文件、Python 环境和 XOS 工作区路径按现场调整，再以运行节点的用户准备环境。[随包驱动](../Dex-RL-31axis/Deploy_Tienkung/README.md) · [驱动关键文件校验](../release/provenance.json)
 
 ```bash
 export DRIVER_ROOT="$PWD/Dex-RL-31axis"
@@ -81,18 +78,20 @@ source /home/ubuntu/xos/install/setup.bash
 
 随包驱动的 Jazzy 消息包为 `Deploy_Tienkung/lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb`。现场已能加载厂商对应的 `bodyctrl_msgs` 时沿用现场消息环境。现场离线安装需预先准备清单和依赖所需的 CPython 3.12 wheel。厂商 `body_control` 和 `joystick` 随机器人工作区提供。运行 `run_real.sh` 时，NewPD 直接从指定目录导入驱动源码。接管时只启动厂商硬件层和 NewPD。
 
-先执行离线预检。它会检查 Python 与 Jazzy、ROS 消息类型支持、SPT 解算器加载、驱动接口、31 轴映射、STOP/ZERO 配置和 100K 模型回放。它不创建 ROS 节点、订阅或电机命令发布端。
+全栈启动会先离线预检 Python 与 Jazzy、ROS 消息类型支持、SPT 解算器加载、驱动接口、31 轴映射、STOP/ZERO 配置和 100K 模型回放。也可以单独运行预检，期间无 ROS 节点、订阅和电机命令发布端。
 
 ```bash
 PYTHONNOUSERSITE=1 "$DEX_WBC_REAL_PYTHON" -m real_wbc.check_env \
   --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
 ```
 
-第 2 节的厂商节点可用后，启动 shadow，保持电机命令发布关闭。将手柄 E/F/G/H 和摇杆置于中位，再按一次 D，触发第一轮反馈校验和控制计算。看到 `Entered ZERO` 表示首轮控制计算完成，实机在 shadow 下仍无 NewPD 电机命令。
+准备完成后直接启动。脚本使用现有 XOS 环境，也可通过 `DEX_WBC_XOS_SETUP` 指定本机的 XOS `setup.bash`。标定可通过 `ROBOT_CONFIG` 或 `--config` 指定。全栈启动加 `--publish` 时需指定本机标定。
 
 ```bash
-./run_real.sh --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
+./run_real.sh
 ```
+
+默认 shadow。将手柄 E/F/G/H 和摇杆置于中位，再按一次 D，触发反馈校验和控制计算。看到 `Entered ZERO` 表示首轮计算完成。确认现场反馈和控制权后，退出 shadow，再用同一命令加 `--publish` 启动。
 
 现场标定文件可从配套驱动的 `Deploy_Tienkung/config/dex_config_real.yaml` 模板复制，再填写本机标定值。启动和预检使用以下配置要求。 [配置检查代码](node.py#L90-L143)
 

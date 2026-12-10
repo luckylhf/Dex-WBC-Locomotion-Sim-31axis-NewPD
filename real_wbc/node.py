@@ -180,13 +180,19 @@ def _configure_states(stop, zero, contract):
     zero.kd_pos_ = kd
 
 
-def main(argv=None):
+def argument_parser(driver_root=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--dex-rl-root', required=True, type=Path, help='Dex-RL checkout containing Deploy_Tienkung')
+    parser.add_argument('--dex-rl-root', required=driver_root is None, default=driver_root,
+                        type=Path, help='Dex-RL checkout containing Deploy_Tienkung')
     parser.add_argument('--config', type=Path, help='Dex-RL real-robot configuration override')
     add_torque_scale_argument(parser)
     parser.add_argument('--walk-button', choices=('a', 'b'), default='b', help='SBUS button that enables WBC (default: b)')
     parser.add_argument('--publish', action='store_true', help='Send commands to the real motor topics')
+    return parser
+
+
+def main(argv=None):
+    parser = argument_parser()
     args = parser.parse_args(argv)
 
     deploy = args.dex_rl_root.resolve() / 'Deploy_Tienkung'

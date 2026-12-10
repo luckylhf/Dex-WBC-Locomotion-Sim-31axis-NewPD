@@ -54,15 +54,13 @@ MuJoCo 窗口打开后，机器人原地站立。速度只在收到操作指令�
 
 ## 真机部署
 
-真机使用 x86_64 Ubuntu 24.04、ROS 2 Jazzy、CPython 3.12 和 MuJoCo 3.11.0。仓库和发行压缩包均提供 `Dex-RL-31axis/` 驱动。现场提供厂商 XOS ROS 工作区和本机标定文件。先按部署说明安装真机 Python 依赖、加载厂商 ROS 环境，并设置 `DEX_WBC_REAL_PYTHON` 和 `ROBOT_CONFIG`。随后从本包根目录预检并启动。`run_real.sh` 按 `--dex-rl-root` 指定的路径加载驱动，依赖安装在启动前完成。[真机环境准备](real_wbc/REAL_ROBOT_DEPLOY.md#3-准备-jazzy-环境并预检)
+真机使用 x86_64 Ubuntu 24.04、ROS 2 Jazzy、CPython 3.12 和 MuJoCo 3.11.0。先按部署说明准备真机 Python、厂商 XOS 和本机标定，并确认原厂运控已退出。从包根目录运行 `run_real.sh`，脚本会预检环境，启动厂商 `body_control` 和 `joystick`，收到反馈后用随包的 `Dex-RL-31axis/` 启动 NewPD。[真机环境准备](real_wbc/REAL_ROBOT_DEPLOY.md#3-准备-jazzy-环境并预检)
 
 ```bash
-export DRIVER_ROOT="$PWD/Dex-RL-31axis"
-PYTHONNOUSERSITE=1 "$DEX_WBC_REAL_PYTHON" -m real_wbc.check_env --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
-./run_real.sh --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
+./run_real.sh --config "$ROBOT_CONFIG"
 ```
 
-真机反馈力矩默认使用 DEX SDK 的 31 轴扭矩系数。预检和启动都可加 `--ct-scale-profile legacy` 切回原驱动系数，或加 `--ct-scale-profile config` 使用现场 YAML 的 `ct_scale`。
+厂商节点已启动时，加 `--controller-only` 只启动 NewPD。真机反馈力矩默认使用 DEX SDK 的 31 轴扭矩系数。可加 `--ct-scale-profile legacy` 切回原驱动系数，或加 `--ct-scale-profile config` 使用现场 YAML 的 `ct_scale`。
 
 默认以 shadow 模式启动。按 **D** 触发反馈校验和控制计算，电机命令发布保持关闭。按部署说明确认 EtherCAT 控制权和现场反馈后，退出 shadow，再加 `--publish` 重启。真机按 **D** 回到 100K Q0。ZERO 就绪后摇杆归中，默认按 **B** 接入 WBC，约 0.30 s 过渡结束后才接受行走速度。可通过 `--walk-button a` 选择 A。正常启用时按 **C** 锁存实测姿态。WBC 就绪后可用 `/wbc/cmd_vel`，0.5 s 未更新时回到手柄速度。真机 ZERO、C 和 WBC 共用控制契约的 31 轴增益。当前版本尚待真机验收。 [环境安装与接管流程](real_wbc/REAL_ROBOT_DEPLOY.md) · [控制契约](bundle/contract.json)
 

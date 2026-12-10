@@ -13,6 +13,8 @@ from rclpy.node import Node
 from sensor_msgs.msg import Joy
 from std_msgs.msg import String
 
+from dex_mimic.deployment.joystick import STICK_DEADZONE
+
 try:
     from inputs import UnpluggedError, get_gamepad
     HAVE_INPUTS = True
@@ -72,7 +74,7 @@ class TeleopJoyNode(Node):
 
         self.declare_parameters('', [
             ('publish_rate', 30.0),
-            ('deadzone', 0.15),
+            ('deadzone', STICK_DEADZONE),
             ('gamepad_timeout', 1.0),
             ('key_axis_gain', 0.5),
         ])
@@ -435,24 +437,10 @@ class TeleopGuiMonitorNode(Node):
 # ---------------------------------------------------------------------------
 # TeleopGuiApp  — Tkinter GUI
 #
-# 操作提示（顺序不能变，A/B/C/D 是 FSM 状态命令而不是"锁定/解锁"开关）：
-#   先勾选 D → 再取消 D → 然后勾选 A：仿真开始步进且控制器进入 WALKAMP，
-#   此后 X1/Y1 才作为速度命令（前后/左右）控制机器人，X2 为偏航速度。
-#
-# 为什么必须是"选 D 后取消，再选 A"：
-#   1) 仿真侧门控 xSIM_MUJOCO-main/scripts/simulator_view_asyn.py:698,721
-#      用 pre_key / last_d_pressed 判断：初始 pre_key=='C'，单独按 A 无效；
-#      先按 D 的上升沿（此时 pre_key=='C'）→ pre_key='D'、挂起弹性带、触发 reset；
-#      松开 D 后再按 A 且 pre_key=='D' → simulation_started=True、释放弹性带。
-#      物理只在 simulation_started 时才 mj_step（同文件 :831）。
-#   2) 控制器侧 Deploy_Tienkung/common/joystick.py:170-174 是 if/elif：
-#      D 与 A 同时按下只会得到 gotoZERO，所以必须先松开 D；
-#      只有 fsm_state_command=='gotoZERO' 时按 A 才会切到 gotoWALKAMP。
-#   3) X1/Y1 写出的 walk_cmd_ 只有 WALKAMP 会读取
-#      （Deploy_Tienkung/policy/walk_amp/fsm_walkamp.py:315），
-#      没进 WALKAMP 时 X1/Y1 不会有任何行走响应。
-#   4) 附带条件：E/F/G/H 任一开关不在中位时，速度命令不更新
-#      （joystick.py:170 的 check_button_pressed_nums != 0）。
+# NewPD 的 ROS 仿真由 ros_sim/bridge.py 推进物理，ros_sim/joy.py 管理遥控接入。
+# 勾选 D 复位并挂绳。取消 D 后，A 的新按键边沿授权行走并释放挂绳。
+# Y1 控制前后，X1 控制横移，X2 控制偏航。F 上拨时暂时把速度指令归零，
+# 回中后会恢复当前摇杆指令。C 锁存当前关节姿态并撤销行走接入。
 # ---------------------------------------------------------------------------
 class TeleopGuiApp:
     AXIS_WIDGETS = [('y1', 'Y1'), ('x1', 'X1'), ('y2', 'Y2'), ('turn', 'X2')]

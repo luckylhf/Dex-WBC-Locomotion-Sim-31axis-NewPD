@@ -1,5 +1,7 @@
 {
   "application": "Dex-WBC-Locomotion-Sim-31axis-NewPD",
+  "release_snapshot_manifest": "SHA256SUMS",
+  "application_source_repository": "https://github.com/luckylhf/Dex-WBC-Locomotion-Sim-31axis",
   "application_source_commit": "b77b3af2d21fe0283ec6f5a74655df5bd425297c",
   "training_checkout_commit_at_copy": "00ff9f0fbc7cbcb288c0de5d8ed7bfbc831f2986",
   "training_run": "loong-data3-0-100k-flat-20261206",
@@ -38,6 +40,8 @@
     ],
     "results": "verification/straight/RESULTS.md",
     "results_scope": "Bare-robot walking on flat ground in native MuJoCo",
+    "bare_robot_trial_data": "verification/straight/hand_q0_speeds.json",
+    "historical_static_load_transfer_trial_data": "verification/straight/transfer_60s.json",
     "box_robot_mjcf_sha256": "364d9a03a00c05898c46cdaf8f34de418bcc07de3448e13959e99027e45ddc0e",
     "pd": "native 100K at default settings",
     "box_shell_kg": 0.65
@@ -45,11 +49,29 @@
   "real_hardware_interface": {
     "source": "Dex-WBC-Locomotion-Sim-31axis/real_wbc and Dex-RL ankle transmission",
     "policy": "100K EMA",
+    "platform": "Ubuntu 24.04 x86_64 with ROS 2 Jazzy and CPython 3.12",
+    "runtime_requirements": "real_wbc/requirements.txt",
+    "preflight": "python -m real_wbc.check_env",
+    "external_driver": {
+      "directory": "Dex-RL-31axis/Deploy_Tienkung",
+      "reference_sha256": {
+        "common/body_id_map.py": "f428dc839262b0c799e8820070b12c24e002e127e44a814bb935eb92379d5f59",
+        "common/robot_interface.py": "4e2c645123c352ee176442ee37b14b802f388dd7f870e6bf913f38ae7d503b1a",
+        "common/joystick.py": "87bbc53860a3d2156ec5a8e8af917ad1f626bab5f10512dce9375568764087ac",
+        "policy/stop/fsm_stop.py": "8986f11bc77e9a42d528f4618571f9742f278bf1ef7694e406463813662457f8",
+        "policy/zero/fsm_zero.py": "f3552261e9a91023572468a3caa598e8464a4716bf8586b6647f85777fa983b4",
+        "lib/24/sptlib_python-0.1.0-cp312-cp312-linux_x86_64.whl": "69638e73e6cccfb1f3e8015b8c6e4ac7831b393d5b7c984a4d7d254867eeefc7"
+      }
+    },
+    "default_walk_button": "B",
+    "default_ct_scale_profile": "sdk",
+    "cmd_vel_timeout_seconds": 0.5,
     "control_hz": 100,
     "policy_hz": 50,
     "zero_target": "bundle/contract.json default_q",
+    "stop_gains": "bundle/contract.json kp and kd",
     "zero_and_wbc_gains": "bundle/contract.json kp and kd",
-    "validation": "macOS offline motor-interface regressions with recorded feedback and a test ankle solver; on-robot validation pending"
+    "validation": "macOS offline regression with recorded MuJoCo feedback, a mock motor interface and a test ankle solver; real firmware and on-robot validation pending for this version"
   },
   "terrain": {
     "source": "Dex-WBC-Locomotion-Sim-31axis/terrain/scenes",

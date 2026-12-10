@@ -12,6 +12,7 @@ CONTENTS = (
     'run_real.sh', 'real_wbc', 'ros_ws', 'ros_sim', 'terrain', 'bundle', 'dex_mimic',
     'realtime', 'tools', 'release', 'licenses', 'packages',
     'verification/gbtc_64.npz', 'verification/straight/RESULTS.md',
+    'verification/straight/hand_q0_speeds.json', 'verification/straight/transfer_60s.json',
 )
 NAME = 'Dex-WBC-Locomotion-Sim-31axis-NewPD-100K'
 

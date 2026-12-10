@@ -1,9 +1,9 @@
 """Dex-RL Joy mapping, valid slider speeds and interactive D/A start gate."""
 import math
 
+from dex_mimic.deployment.joystick import VELOCITY_LIMITS, VELOCITY_STEPS, stick_speed
+
 ZERO = (0., 0., 0.)
-LIMITS = (.4, .3, .45)
-BACK_LIMIT = .3
 
 
 def valid_joy(axes):
@@ -19,32 +19,27 @@ def velocity(axes):
     # positive vy is left and positive yaw is a left turn. Y2 is unused.
     sticks = (axes[2], -axes[3], -axes[0])
     result = []
-    for i, raw_stick in enumerate(sticks):
+    for raw_stick, limits, step in zip(sticks, VELOCITY_LIMITS, VELOCITY_STEPS):
         stick = min(1., max(-1., raw_stick))
-        scale = BACK_LIMIT if i == 0 and stick < 0 else LIMITS[i]
-        result.append(0. if abs(stick) < .05 else round(stick * scale, 2))
-    # Suppress sub-minimum forward commands without clearing the other axes.
-    if 0 < result[0] < .10:
-        result[0] = 0.
+        scale = limits[1] if stick >= 0. else -limits[0]
+        result.append(stick_speed(stick, stick * scale, limits, step))
     return tuple(result)
 
 
 AXES = ('y1', 'x1', 'turn')
-STEP_SIZE = .05
 
 
 def speed_levels(axis):
     """The GUI fills each axis only with speeds the controller can request."""
-    reverse = BACK_LIMIT if axis == 0 else LIMITS[axis]
-    first = -round(reverse / STEP_SIZE)
-    upper = LIMITS[axis]
-    last = round(upper / STEP_SIZE)
-    return tuple(round(step * STEP_SIZE, 2) for step in range(first, last + 1)
-                 if axis != 0 or step != 1)
+    lower, upper = VELOCITY_LIMITS[axis]
+    step = VELOCITY_STEPS[axis]
+    first, last = round(lower / step), round(upper / step)
+    return tuple(round(level * step, 2) for level in range(first, last + 1))
 
 
 def speed_to_stick(axis, speed):
-    limit = BACK_LIMIT if axis == 0 and speed < 0 else LIMITS[axis]
+    lower, upper = VELOCITY_LIMITS[axis]
+    limit = upper if speed >= 0. else -lower
     return speed / limit if axis == 0 else -speed / limit
 
 

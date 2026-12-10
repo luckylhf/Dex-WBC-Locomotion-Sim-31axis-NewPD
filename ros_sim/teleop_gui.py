@@ -6,6 +6,7 @@ from tkinter import font as tkfont
 
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.utilities import remove_ros_args
+from dex_mimic.deployment.joystick import MOVE_STEP, YAW_STEP
 from ros_sim.dex_rl import gui_monitor
 
 from ros_sim.joy import AXES, speed_levels, speed_to_stick
@@ -37,7 +38,8 @@ class WbcTeleopGui(gui_monitor.TeleopGuiApp):
         main.pack()
         ttk.Label(main, text='速度指令', font=('sans-serif', -round(body_size*1.125), 'bold')).grid(
             row=0, column=0, sticky='w')
-        ttk.Label(main, text='每档 0.05').grid(row=0, column=1, sticky='e')
+        ttk.Label(main, text=f'平移每档 {MOVE_STEP:g} m/s · 转向每档 {YAW_STEP:g} rad/s').grid(
+            row=0, column=1, sticky='e')
 
         self.axis_scales = {}
         self.speed_ticks = {}

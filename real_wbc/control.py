@@ -22,6 +22,7 @@ ZERO_FEEDBACK_MAX_AGE = .10
 ZERO_POSITION_TOLERANCE = .10  # rad
 ZERO_VELOCITY_TOLERANCE = .20  # rad/s
 PREVIEW_TRIM_FRAME = 400
+FEEDBACK_GROUPS = ('leg', 'waist', 'head', 'arm', 'imu')
 
 
 class WalkingPolicy:
@@ -87,12 +88,20 @@ class HardwareCycle:
         self.zeros = np.zeros(len(contract['joint_names']))
         self.tail = slice(interface.floating_base_dof, None)
 
+    @property
+    def walk_ready(self):
+        return self.phase == self.states.WALKAMP and self._walk_armed and self.tick >= HANDOFF_TICKS
+
+    @property
+    def is_damping(self):
+        return self._damping
+
     def step(self, flag, time_passed, *, wbc_requested=False, walk_command=ZERO):
         io, data, tail = self.interface, self.data, self.tail
         io.update_sensor_states()
+        io.update_robot_state()
         if time.monotonic() - io.last_received.get('head', -np.inf) > io.feedback_timeout:
             raise TimeoutError('31-axis head motor feedback missing or stale')
-        io.update_robot_state()
         data.time_now_ = time_passed
         feedback = JointState(*(values[tail].copy() for values in (data.q_a_, data.q_dot_a_, data.tau_a_)))
         if not flag.enable:
@@ -100,6 +109,8 @@ class HardwareCycle:
             return self.damping_stop(flag, feedback.position)
         if self._damping and flag.fsm_state_command != 'gotoZERO':
             return self.damping_stop(flag, feedback.position)
+        if self._damping and not self._feedback_fresh_for_zero():
+            raise TimeoutError('Fresh motor and IMU feedback is required to re-enter ZERO')
         self._damping = False
         serial_command = None
 
@@ -114,12 +125,14 @@ class HardwareCycle:
         self._last_serial_command = serial_command
         return result
 
+    def _feedback_fresh_for_zero(self):
+        now = time.monotonic()
+        return all(now - self.interface.last_received.get(group, -np.inf) <= ZERO_FEEDBACK_MAX_AGE
+                   for group in FEEDBACK_GROUPS)
+
     def _zero_ready(self, state):
         last = self._last_serial_command
-        now = time.monotonic()
-        fresh = all(now - self.interface.last_received.get(group, -np.inf) <= ZERO_FEEDBACK_MAX_AGE
-                    for group in ('leg', 'waist', 'head', 'arm', 'imu'))
-        if (not fresh or last is None or self.zero.q_factor_ < self.zero.interp_max_
+        if (not self._feedback_fresh_for_zero() or last is None or self.zero.q_factor_ < self.zero.interp_max_
                 or np.max(np.abs(last.position - state.position)) > ZERO_POSITION_TOLERANCE
                 or np.max(np.abs(state.velocity)) > ZERO_VELOCITY_TOLERANCE):
             self._zero_stable_since = None
@@ -181,7 +194,7 @@ class HardwareCycle:
             if walk_command == ZERO:
                 self._walk_armed = True
             if self.tick % 2 == 0:
-                velocity = walk_command if self._walk_armed and self.tick >= HANDOFF_TICKS else None
+                velocity = walk_command if self.walk_ready else None
                 self.target = self.policy.step(state, quaternion, data.get_angular_velocity(), velocity or ZERO)
             target = JointCommand(self.target, self.zeros, self.zeros, self.policy.kp, self.policy.kd)
             command = self._handoff_command(target)
@@ -201,11 +214,14 @@ class HardwareCycle:
         position = (1. - blend) * start.position + blend * target.position
         return JointCommand(position, self.zeros, self.zeros, target.kp, target.kd)
 
-    def damping_stop(self, flag, position=None):
+    def enter_damping(self):
         self._exit_phase()
         self.phase = self.states.STOP
         self._damping = True
         self._last_serial_command = None
+
+    def damping_stop(self, flag, position=None):
+        self.enter_damping()
         position = self.zeros if position is None else position
         # Damping-only stop matches Dex-RL's fault path and bypasses the position-PD conversion.
         return self._send(JointCommand(position, self.zeros, self.zeros, self.zeros, np.ones_like(self.zeros)), flag)

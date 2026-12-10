@@ -1,0 +1,8 @@
+# Runtime for Ubuntu 24.04 / ROS 2 Jazzy with CPython 3.12.
+# ROS packages and the Dex-RL SPT wheel are installed separately.
+mujoco==3.11.0
+numpy==2.4.6
+onnxruntime==1.31.1
+PyYAML==6.0.3
+scipy==1.17.1
+transforms3d==0.4.2

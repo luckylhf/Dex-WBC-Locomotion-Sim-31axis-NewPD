@@ -15,7 +15,7 @@ from rclpy.executors import SingleThreadedExecutor
 from sensor_msgs.msg import Joy
 
 from dex_mimic.deployment.motor_layout import motor_layout
-from ros_sim.joy import BACK_LIMIT, LIMITS, ZERO, StartGate, speed_levels, velocity
+from ros_sim.joy import AXES, ZERO, StartGate, speed_levels, speed_to_stick, velocity
 
 TOPIC = '/dex_wbc_sim'
 CONTROL_PERIOD = .01
@@ -165,7 +165,7 @@ def route(profile):
         segments = [('Forward 0.10', (.1, 0., 0.)), ('Left 0.30', (0., .3, 0.)),
                     ('Turn right 0.45', (0., 0., -.45))]
     elif profile == 'ladder':
-        forward = [speed for speed in speed_levels(0) if speed > 0.]
+        forward = [speed for speed in speed_levels(0) if speed >= .10]
         speeds = forward + forward[-2::-1]
         trials = [dict(label=f'Forward {s:.2f}', command=(s, 0., 0.),
                        start_s=3.+5*i, zero_s=8.+5*i, end_s=8.+5*i) for i, s in enumerate(speeds)]
@@ -177,7 +177,7 @@ def route(profile):
                                                              (('Turn left', 'Turn right'), (.15, .3, .45))], 1)
                     for side, sign in zip(labels, (1, -1)) for speed in speeds]
     else:
-        segments = [(f'Forward {s:.2f}', (s, 0., 0.)) for s in speed_levels(0) if s > 0.]
+        segments = [(f'Forward {s:.2f}', (s, 0., 0.)) for s in speed_levels(0) if s >= .10]
     return [dict(label=label, command=cmd, start_s=3.+12*i, zero_s=10.+12*i, end_s=15.+12*i)
             for i, (label, cmd) in enumerate(segments)]
 
@@ -207,10 +207,8 @@ def run(args, loop, worker, teleop):
                 time.sleep(max(0., deadline-time.monotonic()))
             t0 = time.monotonic()
             if ticks in events:
-                vx, vy, wz = events[ticks]
-                teleop.set_axis_override('y1', vx/(LIMITS[0] if vx >= 0 else BACK_LIMIT))
-                teleop.set_axis_override('x1', -vy/LIMITS[1])
-                teleop.set_axis_override('turn', -wz/LIMITS[2])
+                for axis, name in enumerate(AXES):
+                    teleop.set_axis_override(name, speed_to_stick(axis, events[ticks][axis]))
                 previous_joy_count = loop.joy_count
                 teleop._publish()
                 loop.wait_for(lambda: loop.joy_count > previous_joy_count and loop.joy == events[ticks], 'scripted Joy velocity')

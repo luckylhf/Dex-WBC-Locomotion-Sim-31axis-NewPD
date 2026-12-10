@@ -1,16 +1,14 @@
-# 真机部署说明（接管流程与 A→B 接入键改动）
+# NewPD 真机部署说明
 
-> 适用环境：天工 Dex 本体板（x86_64 / Ubuntu 24.04 / ROS 2 Jazzy），配合厂商 `body_control` / `joystick`、31 轴 Dex-RL 驱动 fork 与本包 `real_wbc`。
-> 本文面向现场接管调试，重点说明两个改动的原因：为何必须先停止厂商自带运控，以及为何把 WBC 接入键从 A 改为 B。
-> 文中 `/home/ubuntu/` 下的脚本属现场部署环境，不在本发布包内；首次上机需按第 3 节准备。
+适用环境为天工 Dex 本体板（x86_64、Ubuntu 24.04、ROS 2 Jazzy），配合厂商 `body_control`、`joystick`、31 轴 Dex-RL 驱动和本包 `real_wbc`。厂商硬件工作区和本机标定由现场提供。旧现场的 `/home/ubuntu/start_wbc_real.sh` 与 `/home/ubuntu/wbc_move.py` 是独立工具。本包入口为 `run_real.sh`。
 
 ## 1. 上机前的三项前提
 
 | 前提 | 原因 |
 | --- | --- |
 | 先停止厂商运控服务 `proc_manager` | 该服务管理的 `xmigcs` 与本包 WBC 使用的厂商 `body_control` 争用同一个 EtherCAT 主站 |
-| `body_control`、`joystick`、`real_wbc.node` 以同一用户运行（现场均为 root） | 三者通过 FastDDS 共享内存通信；现场测试中跨用户会收不到话题，启动脚本也要求同一用户 |
-| 操作前将手柄 E、F、G、H 四路开关置于中位 | `F == -1.0` 会使 `enable=False`；E/F/G/H 任一路不在中位都会使 `button_pressed_nums != 0`，D、B 处理分支被跳过（按键与轴定义见 5.3 节） |
+| `body_control`、`joystick`、`real_wbc.node` 以同一用户运行 | 现场用 FastDDS 共享内存时，跨用户曾导致收不到话题。既有现场以 root 运行 |
+| 操作前将手柄 E、F、G、H 四路开关置于中位 | `F == -1.0` 会禁用控制。其余非中位状态也会影响 D 和 WBC 接入条件 |
 
 ## 2. 为何必须停止厂商运控
 
@@ -28,7 +26,7 @@
 - 运控的 `xmigcs` 独占**同一张网卡**上的同一个 EtherCAT 主站；
 - 一张网卡在同一时刻只允许一个 EtherCAT 主站。两套控制栈同时运行时，表现为初始化失败、`/leg/status` 反馈间断、双方反复夺控、机器人动作异常，属于会危及真机安全的状态。
 
-Dex-RL 的 `docs/REAL_ROBOT_DEPLOY.md`（“切换控制权”一节）给出相同结论：运控与 `body_control` 互斥，必须停止 `proc_manager`。
+原 29 轴 Dex-RL 的现场记录同样要求停止 `proc_manager`，释放运控与 `body_control` 争用的主站。
 
 ### 2.3 必须停服务，不能只杀进程
 
@@ -36,16 +34,14 @@ Dex-RL 的 `docs/REAL_ROBOT_DEPLOY.md`（“切换控制权”一节）给出相
 - 因此应执行 `systemctl stop proc_manager` 停止整个服务。若仅用 `pkill` 结束运控进程，重新拉起的 `xmigcs` 仍会占用主站；
 - 若停止过程卡在 `deactivating` 不返回，再执行 `systemctl kill -s SIGKILL proc_manager`。出现 “Failed to send signal SIGKILL to auxiliary processes” 提示不代表控制权已释放：命令返回后要确认单元为 `inactive`，并核对 `xmigcs` / `robot_control` 没有残留进程。
 
-### 2.4 启动顺序与自动检查
+### 2.4 启动顺序
 
-现场脚本 `start_wbc_real.sh` 在启动前检查 `proc_manager` 是否仍为 active，若仍为 active 则拒绝启动并提示先停止该服务。带 `--publish` 的接管流程依次执行以下四步：
+现场脚本 `start_wbc_real.sh` 曾在启动前检查 `proc_manager`。用本包入口操作时，按以下顺序接管，并用同一用户启动三个节点。旧现场以 root 运行。
 
-1. `systemctl stop proc_manager`（必要时补 SIGKILL）；
-2. `ros2 launch body_control body_control.launch.py`（厂商工作区），等待日志出现 “All devices ready”；
-3. `ros2 launch joystick joystick.launch.py`（厂商工作区），提供 `/sbus_data`；
-4. 启动 `real_wbc.node --publish`。
-
-以上四步均以 root 执行。
+1. 停止 `proc_manager` 并确认服务和运控进程均已退出。
+2. 在厂商工作区运行 `ros2 launch body_control body_control.launch.py`，等待 “All devices ready”。
+3. 在厂商工作区运行 `ros2 launch joystick joystick.launch.py`，确认有 `/sbus_data` 反馈。
+4. 用第 3 节的命令运行 NewPD shadow，按 D 触发反馈校验和控制计算。现场反馈和控制权核对完成后，退出 shadow，再用同一命令加 `--publish` 重新启动。
 
 ### 2.5 副作用与已知边界
 
@@ -59,92 +55,91 @@ Dex-RL 的 `docs/REAL_ROBOT_DEPLOY.md`（“切换控制权”一节）给出相
 1. 停止 `real_wbc.node`、`joystick` 和 `body_control`，确认没有残留进程；
 2. 确认 EtherCAT 主站已释放（`body_control` 已退出、网卡不再被占用）；
 3. 再执行 `systemctl start proc_manager`；
-4. 按厂商流程恢复 `robot_control`。现场记录称恢复后还需按手柄 A 或通过 APP 指令启动 `robot_control`（厂商侧按键，与 5.2 节的 A→B 改动无关），具体以厂商系统为准。
+4. 按厂商流程恢复 `robot_control`。历史现场记录里，恢复后还需按手柄 A 或通过 APP 启动厂商 `robot_control`，以现场固件的操作说明为准。
 
 不要在 `body_control` 仍持有主站时启动 `proc_manager`，否则会回到 2.2 节的争用状态。
 或者重新启动机器人也可以达到同样效果。
 
-## 3. 现场环境准备（首次上机）
+## 3. 准备 Jazzy 环境并预检
 
-| 项目 | 现场值 |
+`install.sh` 和随包离线 wheel 供 **Python 3.11 仿真**使用。真机与 shadow 使用 **Jazzy 的 CPython 3.12**，并从厂商工作区加载 ROS 消息。真机依赖清单固定使用 MuJoCo **3.11.0** 读取 100K MJB。Dex-RL 自身的 `Deploy_Tienkung/requirements_24.txt` 固定为 3.8.0，应使用本包的真机清单建立独立环境。
+
+从本包根目录运行。发行压缩包通过 `--dex-rl-root` 使用单独配套的 31 轴驱动，驱动根目录应包含 `Deploy_Tienkung/`。将示例路径替换成现场实际的驱动根目录、标定文件和厂商工作区，然后在运行节点的同一用户环境下执行。 [配套驱动关键文件校验](../release/provenance.json)
+
+```bash
+export DRIVER_ROOT=/home/ubuntu/Dex-RL-31axis
+export ROBOT_CONFIG=/home/ubuntu/robot_config/dex31_calibrated.yaml
+export DEX_WBC_REAL_PYTHON=/home/ubuntu/wbc_venv/bin/python
+source /opt/ros/jazzy/setup.bash
+source /home/ubuntu/xos/install/setup.bash
+
+/usr/bin/python3.12 -m venv --system-site-packages /home/ubuntu/wbc_venv
+"$DEX_WBC_REAL_PYTHON" -m pip install -r real_wbc/requirements.txt \
+  "$DRIVER_ROOT/Deploy_Tienkung/lib/24/sptlib_python-0.1.0-cp312-cp312-linux_x86_64.whl"
+"$DEX_WBC_REAL_PYTHON" -m pip check
+```
+
+目标 31 轴驱动随附的 Jazzy 消息包为 `Deploy_Tienkung/lib/24/ros-jazzy-bodyctrl-msgs_0.0.0-0noble_amd64.deb`。现场已能加载厂商对应的 `bodyctrl_msgs` 时沿用现场消息环境。现场离线安装需预先准备清单和依赖所需的 CPython 3.12 wheel。厂商 `body_control` 和 `joystick` 随机器人工作区提供。NewPD 调用外置驱动接口，接管时只启动厂商硬件层和 NewPD，避免启动原生 Dex-RL `rl_control`。
+
+先执行离线预检。它会检查 Python 与 Jazzy、ROS 消息类型支持、SPT 解算器加载、驱动接口、31 轴映射、STOP/ZERO 配置和 100K 模型回放。它不创建 ROS 节点、订阅或电机命令发布端。
+
+```bash
+PYTHONNOUSERSITE=1 "$DEX_WBC_REAL_PYTHON" -m real_wbc.check_env \
+  --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
+```
+
+第 2 节的厂商节点可用后，启动 shadow，保持电机命令发布关闭。将手柄 E/F/G/H 和摇杆置于中位，再按一次 D，触发第一轮反馈校验和控制计算。看到 `Entered ZERO` 表示首轮控制计算完成，实机在 shadow 下仍无 NewPD 电机命令。
+
+```bash
+./run_real.sh --dex-rl-root "$DRIVER_ROOT" --config "$ROBOT_CONFIG"
+```
+
+现场标定文件可从配套驱动的 `Deploy_Tienkung/config/dex_config_real.yaml` 模板复制，再填写本机标定值。启动和预检使用以下配置要求。 [配置检查代码](node.py#L90-L143)
+
+- 顶层字段为 `sim: false`、`dt: 0.01`、`motor_num: 31`。
+- `robot_interface.zero_pos` 和 `robot_interface.ct_scale` 各含 31 个有限值，`ct_scale` 全部为正数，即使选择 `sdk` 也须保留。`joint_limits` 提供每轴有限的 `min` 和 `max`，且 `min < max`。`clip_actions` 为布尔值，`xsense_data_roll_offset` 为有限数值，并保留模板中的各组控制模式列表和电机启用设置。
+- `joystick` 保留各方向速度上限、偏置以及最大、初始和最小高度。各字段须为有限值，速度上限非负，高度满足 `0 < min_height ≤ initial_height ≤ max_height`。
+
+核对四组实际反馈，尤其 `/head/status` 的 ID 1 和 2，确认轴向、编码器零位、单圈角度约定、脚踝 SPT 变换及固件消息格式。跨越归一化的 ±π 后如反馈产生超过 π 的跳变，驱动会将该帧视为异常。
+
+反馈力矩按电流乘 `ct_scale` 再乘电机方向计算。预检和启动使用同一参数选择换算系数。
+
+| 参数 | 系数来源 |
 | --- | --- |
-| Python 虚拟环境 | `/home/ubuntu/wbc_venv`（mujoco 3.11.0、numpy 2.4.6、PyYAML、sptlib_python、scipy、transforms3d） |
-| 接管脚本 | `/home/ubuntu/start_wbc_real.sh` |
-| 速度工具 | `/home/ubuntu/wbc_move.py`，用法 `python3 wbc_move.py <vx> <vy> <wz> <秒数>` |
-| 31 轴 Dex-RL 驱动根 | 传给 `run_real.sh --dex-rl-root` 的目录，需包含 `Deploy_Tienkung`，且 `common/body_id_map.py`、`common/robot_interface.py`、`policy/stop/config/stop.yaml`、`policy/zero/config/zero.yaml` 已扩到 31 轴（含 `head_yaw` / `head_pitch`，电机 ID 1 / 2） |
-| 真机配置 | 传给 `run_real.sh --config` 的 31 电机配置文件（`sim=false`、`dt=0.01`、`motor_num: 31`，`zero_pos` / `ct_scale` 等也是 31 项） |
+| `--ct-scale-profile sdk`（默认） | DEX SDK 260814 的 31 轴规格。头 yaw、pitch 为 2.16 N·m/A，双臂 J5–J7 为 1.70 N·m/A。 |
+| `--ct-scale-profile legacy` | 原 Dex-RL-31axis 驱动完整 31 轴系数。 |
+| `--ct-scale-profile config` | 当前 YAML 的 `robot_interface.ct_scale`，用于现场有独立扭矩标定的情况。 |
 
-本包入口为 `run_real.sh`，它以 `DEX_WBC_REAL_PYTHON` 指定解释器并转调 `python -m real_wbc.node`。不加 `--publish` 时仅读取反馈并计算指令，不向电机下发。
-
-`real_wbc/node.py` 在初始化 ROS 之前就 `import yaml`，所以运行真机入口的解释器必须能导入 PyYAML，缺依赖会直接退出。Dex-RL 的真机依赖 `Deploy_Tienkung/requirements_24.txt` 已包含 `pyyaml==6.0.3`，其 `init_env.sh` 也会验证 `import yaml`；如果现场 `/home/ubuntu/wbc_venv` 是按这份清单建的，通常无需再装，但仍应在现场解释器里确认一次。本包 `requirements.txt` 面向仿真环境，没有 PyYAML，且 `install.sh` 使用离线 wheel；直接在本包 `.venv` 里跑真机入口会报 `ModuleNotFoundError: No module named 'yaml'`，shadow 模式也一样。
-
-31 轴驱动是本包的前置条件，不是可选项：`node.py` 会校验 31 轴关节顺序、电机 ID、`/head/cmd_ctrl` 发布者和头部反馈，缺少任一项都会在启动或首个控制周期报错。仅把配置里的 `motor_num` 改成 31 不能补齐这些接口。
+`--config` 指定现场 YAML 时，默认仍用 `sdk` 换算。启动日志会打印所选档位。SDK 的电流口径及反馈力矩精度待真机确认。 [两套系数与 CAN ID](torque_scale.py)
 
 ## 4. 接管与操作顺序
 
-按第 2.4 节完成进程启动后，依下列顺序操作：
+带 `--publish` 接管后，先按 D 回到 100K Q0。ZERO 就绪后松开 D，摇杆归中，默认按 B 接入 WBC。需要兼容原 A 键的现场，在 `run_real.sh` 参数里加 `--walk-button a`。
 
 ```
 D  → gotoZERO（回零、预备蹲姿）
-B  → gotoWALKAMP（进入行走；现场版本已由 A 键改为 B 键）
-摇杆：前后 / 横移 / 旋转调整速度（轴映射见 5.3 节）
+B  → gotoWALKAMP（默认接入键）
+摇杆保持归中，等待约 0.30 s 的姿态过渡结束
+摇杆：前后 / 横移 / 旋转调整速度（轴映射见第 5 节）
 或改用 /wbc/cmd_vel（见第 6 节）
-C  → 切 STOP，锁存当前姿态（行走中随时可停）
+C  → 正常启用时切 STOP，锁存当前姿态
 ```
 
 操作注意事项：
 
 - **冷启动**：节点要收到一次 `gotoZERO` 才开始控制周期，因此启动后先按 D。此时先按 C 不会下发锁存指令，也不会产生其他动作。
-- **F = `axes[7]`**：其值为 `-1.0` 时 `enable=False`，WBC 被直接禁用，D、B 均不生效；F 在 `1.0` 时同样不在中位。
-- **E/F/G/H（`axes[4]` / `[7]` / `[5]` / `[6]`）**：任一路不为 `0.0`，`button_pressed_nums != 0`，D、B 的处理分支都会被跳过；摇杆速度指令也会被清零。
-- **摇杆回零**：速度请求归零，但仍在 WALKAMP，由规划器收步；**按 C** 才切到 STOP 并锁存当时测得的姿态，不经过收步规划。已在 STOP 时再按 C 不产生新动作。
-- **ZERO 就绪**：不是固定等待 1–2 s，而是要求插值完成、腿/腰/头/臂/IMU 反馈新鲜、最大位置误差 ≤ 0.10 rad、最大速度 ≤ 0.20 rad/s，并连续满足 0.20 s。就绪前按 B 会消耗这次请求并打印 `ZERO is not ready.`，需要松开后重按。若现场 `zero.yaml` 沿用 Dex-RL 默认的 `interp_step=0.001`、`interp_max=0.9` 和 0.01 s 控制周期，插值本身约 9 s，不能按 1–2 s 估算。
-- **手柄超时**（约 0.3 s 未收到 `/sbus_data`）：进入阻尼停止（Kp 置零、Kd 置一），并输出日志 `Joy timed out. Re-enter ZERO before enabling WBC.`，不是 STOP 的位置保持。
+- **WBC 行走就绪**要求进入 `WALKAMP` 后收到一次零速度摇杆指令，并完成 30 个 100 Hz 周期的姿态过渡。`Entered WBC` 日志表示状态已进入。若进入后未曾归中，归中一次即可满足零指令条件。过渡完成后再推杆，或发送 ROS 速度。
+- **F = `axes[7]`**。`-1.0` 禁用控制并触发故障路径，按 C 也按故障路径处理。F 在 `1.0` 时同样属于离中位。
+- **E/F/G/H（`axes[4]` / `[7]` / `[5]` / `[6]`）**。任一路离中位都会禁止正常的 D 回零和 B 接入，也会屏蔽行走速度指令。
+- **摇杆回零**后仍在 `WALKAMP`，由规划器收步。**C** 在手柄启用、反馈有效且控制正常时切到 STOP，直接锁存实测姿态。已在 STOP 时再按 C 不产生新动作。
+- **锁姿增益**采用 `bundle/contract.json` 的 31 轴 Kp/Kd，与 NewPD 仿真按 C、真机 ZERO 和 WBC 相同。启动时由 NewPD 加载这组增益，真机脚踝仍经串并联换算。
+- **ZERO 就绪**要求插值完成，腿、腰、头、臂和 IMU 的反馈年龄均 ≤ 0.10 s，最大位置误差 ≤ 0.10 rad、最大速度 ≤ 0.20 rad/s，并连续满足 0.20 s。就绪前触发接入需松开按键后重按。若 `zero.yaml` 使用默认 `interp_step=0.001`、`interp_max=0.9`，100 Hz 下插值约 9 s。
+- **手柄失联或控制故障**会撤销 WBC。此前已尝试下发且命令端仍独占时，故障路径尝试发送仅阻尼命令 `Kp=0/Kd=1`。恢复需要新鲜反馈、新的 D 按键边沿进入 ZERO，待就绪后再按接入键。手柄反馈超时为 0.3 s。驱动报告非零电机错误时会保留错误码供现场查询。
+- **位置限位**由 100K 策略运行时对全部 31 轴的串联关节位置目标实施。外置驱动在完成零位、轴向和脚踝转换后，按本机配置的 `clip_actions` 决定是否在电机坐标下额外限幅。该开关和标定由现场配置提供。
 
-## 5. 接入键 A → B 的两处改动
+## 5. SBUS 轴映射
 
-### 5.1 原设计
-
-进入行走（`gotoZERO → gotoWALKAMP`）原由**手柄 A 键**（SBUS `axes[8]`）触发。按一次 A 同时完成两件事：Dex-RL 手柄逻辑把状态切至 `gotoWALKAMP`；本包 `real_wbc.node` 据此判定为“请求接入 WBC”。
-
-### 5.2 两处必须同时修改
-
-只改其中一处时，单按 B 都无法进入行走，且两种改法的实际后果并不相同：
-
-| 改动范围 | 实际后果 |
-| --- | --- |
-| 仅改 (a) `node.py` 为 B | Dex-RL 侧仍由 A 切换状态，需先按 A 使状态进入 `gotoWALKAMP`，再按 B 请求接入 |
-| 仅改 (b) `joystick.py` 为 B | 按 B 可切到 `gotoWALKAMP`，但 `node.py` 仍等待 A 的边沿，需再按一次 A 才能请求接入 |
-
-**(a) 本包 `real_wbc/node.py`（`receive_joy()`）**：决定是否请求接入 WBC。
-
-```python
-pressed = message.axes[9] == 1.0        # 原为 axes[8]（A），改为 axes[9]（B）
-...
-if not flag.enable or flag.fsm_state_command != 'gotoWALKAMP':
-    wbc_requested = False
-elif pressed and not b_pressed:         # 边缘触发
-    wbc_requested = True
-b_pressed = pressed
-```
-
-配套修改：变量 `a_pressed` 改名为 `b_pressed`，日志 “press A again” 改为 “press B again”。
-
-**(b) Dex-RL `Deploy_Tienkung/common/joystick.py`（`joy_flag_update()`）**：决定是否把状态切换到 `gotoWALKAMP`。
-
-```python
-if button_pressed_nums == 0:
-    if self.joy_map.d == 1.0:
-        self.joy_flag.fsm_state_command = "gotoZERO"
-    elif self.joy_map.b == 1.0 and self.joy_flag.fsm_state_command == "gotoZERO":  # 原为 self.joy_map.a
-        self.joy_flag.fsm_state_command = "gotoWALKAMP"
-```
-
-此处只改这一行的 `a` → `b`；`F+A`、`E+A` 等 MIMIC 组合键保持不变。
-
-### 5.3 SBUS 轴映射
-
-`/sbus_data`（`sensor_msgs/Joy.axes`）：
+`/sbus_data` 使用 `sensor_msgs/msg/Joy`。
 
 | 输入 | 轴 | 取值 |
 | --- | --- | --- |
@@ -152,36 +147,23 @@ if button_pressed_nums == 0:
 | E / F / G / H | 4 / 7 / 5 / 6 | 开关轴，中位 `0.0` |
 | 前后 / 横移 / 偏航 | 2 / 3 / 0 | 摇杆量；包内取 `y1` / `x1` / `x2` |
 
-Dex-RL 的 `YUNZHUOMap` 把前后、横移、偏航分别映射到 `y1` / `x1` / `x2`（`axes[2]` / `[3]` / `[0]`），不是同一根摇杆的连续轴；`x2` 还同时用于偏航和高度命令。首次上机应按实际手柄核实，不要把“左摇杆管三项”当成固定结论。
-提醒：人手操作遥控器摇杆发出的指令，可能有较大偏差；例如y1前进的时候可能因为手偏带了x1的值，导致走偏。
+按现场手柄核实轴向。手要前推时若混入横移摇杆分量，控制器会同时收到横移指令。
+
+各方向按从中位到满杆的行程线性映射，再取最近的一档。中位 ±5% 回零。平移每档为 0.05 m/s，前进满杆为 0.40 m/s，后退和左右横移满杆为 0.30 m/s。转向每档为 0.05 rad/s，左右满杆为 ±0.45 rad/s。现场 `joystick` 速度上限可进一步限制摇杆，若上限落在两档之间，满杆取其下方一档。
 
 ## 6. ROS 速度接口
 
-WALKAMP 状态下可向 `/wbc/cmd_vel` 发布 `geometry_msgs/Twist`：
+按第 4 节完成 WBC 姿态过渡和摇杆归中后，手柄仍新鲜、启用并处于允许行走的开关位置时，节点才采用 `/wbc/cmd_vel` 上的 `geometry_msgs/msg/Twist`。就绪前收到的速度会丢弃，就绪后重新发送。
 
-- `linear.x`：前后，上限 `0.4` m/s、下限 `-0.3` m/s；
-- `linear.y`：横移，±`0.3` m/s；
-- `angular.z`：旋转，±`0.45` rad/s；
-- ROS 指令优先；停止发布约 `0.5 s` 后回落至摇杆控制；
-- 定时发送可使用现场工具：`python3 /home/ubuntu/wbc_move.py <vx> <vy> <wz> <秒数>`。
+| 字段 | 速度范围 |
+| --- | --- |
+| `linear.x` 前后 | −0.30 至 0.40 m/s |
+| `linear.y` 横移 | ±0.30 m/s |
+| `angular.z` 偏航 | ±0.45 rad/s |
 
-## 7. 与当前发布包的差异（上机前务必核对）
+ROS 速度取有限值并按上表的全局范围限幅。现场 `joystick` 上限和 0.05 档位仅用于摇杆。新鲜 ROS 速度优先，最后一条消息收到 0.5 s 后回到手柄速度。需要在回落后保持站立时，将摇杆归中。STOP、ZERO、禁用及故障都会清掉此前的 ROS 速度。旧现场工具 `wbc_move.py` 可选，现场也可直接通过该话题发送所需的速度。
 
-本文记录的是**现场调试版本**，当前包内代码尚未包含这些改动：
-
-| 项 | 现场版（本文） | 包内 `real_wbc/node.py` |
-| --- | --- | --- |
-| WBC 接入键 | `axes[9]`（B） | `axes[8]`（A），见 `real_wbc/node.py:169` |
-| 请求标志变量名 | `b_pressed` | `a_pressed` |
-| `/wbc/cmd_vel` 订阅 | 有 | 无（仅订阅 `/sbus_data`） |
-
-另有一处描述差异：现场笔记写“直接给 29 个电机下发指令”，而包内契约 `bundle/contract.json` 为 31 个关节（含 `head_yaw_joint`、`head_pitch_joint`），以包内契约为准。29 正好是 Dex-RL `rl_control` 的接口规模（12 腿 + 3 腰 + 14 臂）；本包在这 29 轴之外再加两根头轴。现场笔记可能统计的是旧栈或腿/腰/臂三组，具体仍以现场驱动的报文为准。
-
-将现场改动回流至本包需完成三项：修改 `real_wbc/node.py` 的按键与变量名、为其增加 `/wbc/cmd_vel` 订阅、在 Dex-RL 侧修改 `Deploy_Tienkung/common/joystick.py` 的对应行。
-
-这三项是现场版相对包内代码的行为改动，不代表“在 stock Dex-RL 上改一个 `motor_num` 就能上机”。31 轴驱动 fork 是上机前置条件，见第 3 节。
-
-## 8. 常见问题
+## 7. 常见问题
 
 | 现象 | 排查方向 |
 | --- | --- |
@@ -189,18 +171,20 @@ WALKAMP 状态下可向 `/wbc/cmd_vel` 发布 `geometry_msgs/Twist`：
 | 停止运控约 30 s 后控制权又被夺回 | 本机观察到的现象：只结束了进程而未停服务，改用 `systemctl stop proc_manager` |
 | `systemctl stop` 卡在 `deactivating` | 补执行 `systemctl kill -s SIGKILL proc_manager`；辅助进程的 SIGKILL 提示不代表已释放，仍需确认单元 inactive 且无残留 |
 | 话题收不到数据或手柄无响应 | 确认三个进程是否为同一用户，以及各方 `ROS_DOMAIN_ID` 是否一致；现场跨用户曾导致共享内存不通 |
-| 单按 B 无法进入行走 | 检查 5.2 节两处改动是否都已实施 |
+| 单按 B 无法进入行走 | 确认接入键参数、31 轴驱动版本、开关中位及 ZERO 就绪。若已进入 WBC，先归中并等姿态过渡结束 |
 | 按 D、B 无反应 | 检查 E、F、G、H 四路开关是否都处于中位（`axes[4]` / `[7]` / `[5]` / `[6]`） |
 | 日志 `Another ROS node is publishing on the Dex-RL motor command topics` | 仍有其他节点在发布 `/leg` `/waist` `/head` `/arm` 的 `cmd_ctrl`，先停止该节点 |
 | 日志 `ZERO is not ready.` | 回零尚未满足就绪条件；松开接入键，等待插值完成和反馈稳定后再按。就绪判据见第 4 节，不要按固定 1–2 s 估算 |
-| 启动即报 `ModuleNotFoundError: No module named 'yaml'` | 当前解释器缺 PyYAML；按第 3 节核对。Dex-RL 的 `requirements_24.txt` 已含 `pyyaml`，本包 `.venv` 面向仿真未包含 |
-| 启动报 `Dex-RL motor count differs from the WBC contract` 或缺少 `/head/cmd_ctrl` | `--dex-rl-root` 指向的不是 31 轴驱动 fork；按第 3 节核对 `body_id_map`、`robot_interface` 和 STOP/ZERO 配置 |
+| 启动时报 PyYAML、ROS 消息或 SPT 导入错误 | 用第 3 节的 Jazzy Python 3.12 环境重新预检 |
+| 启动报 `Dex-RL motor count differs from the WBC contract` | 按第 3 节核对 `--dex-rl-root`、`body_id_map` 和现场 YAML |
+| 带 `--publish` 启动时报缺少 `/head/cmd_ctrl` 等电机命令发布端 | 确认配套 31 轴驱动支持四组电机命令发布端。Shadow 模式的发布端保持关闭 |
+| 带 `--publish` 运行时报 `Missing motor command subscribers` | 检查厂商 `body_control` 是否已就绪，并确认四组命令话题的订阅与 `ROS_DOMAIN_ID` |
 
-## 9. 相关文件
+## 8. 现场验收范围
 
-- 本包：`real_wbc/node.py`（按键与命令话题）、`real_wbc/control.py`（硬件周期与策略）、`bundle/contract.json`（关节顺序、Q0、Kp/Kd、动作缩放）、`run_real.sh`
-- Dex-RL：`Deploy_Tienkung/common/joystick.py`（`joy_map.b` 触发 WALKAMP）、`Deploy_Tienkung/common/robot_interface.py`（电机话题与反馈）、`Deploy_Tienkung/common/body_id_map.py`（31 轴 ID 映射）、`Deploy_Tienkung/policy/stop/config/stop.yaml`、`Deploy_Tienkung/policy/zero/config/zero.yaml`、`docs/REAL_ROBOT_DEPLOY.md`
-- 现场：`/home/ubuntu/start_wbc_real.sh`、`/home/ubuntu/wbc_move.py`、`/home/ubuntu/wbc_venv`
+历史现场调试版有带电站走记录。本版本的接管、STOP 增益、影子模式和故障恢复逻辑仍需在实际固件及标定配置上验收。验收依次记录 shadow 反馈、吊挂 ZERO/STOP、WBC 接入、速度回落和故障恢复，保留现场固件版本、配置和报文。
+
+[离线预检](check_env.py) · [真机依赖](requirements.txt) · [控制契约](../bundle/contract.json) · [发布记录](../release/provenance.json)
 
 ---
 

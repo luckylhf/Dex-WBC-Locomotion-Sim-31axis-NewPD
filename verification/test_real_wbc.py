@@ -10,7 +10,9 @@ import numpy as np
 from dex_mimic.deployment.runtime import Controller
 from gait import bundle, contract
 from real_wbc.control import HANDOFF_TICKS, PREVIEW_TRIM_FRAME, ZERO, HardwareCycle, WalkingPolicy
-from real_wbc.node import _AnkleConversionGuard, _check_config, _check_layout, _configure_states, _walk_velocity
+from real_wbc.node import (
+    _AnkleConversionGuard, _check_config, _check_layout, _configure_states, _joy_valid, _twist_velocity, _walk_velocity,
+)
 from realtime.omni_preview import OmniPreview, yaw_rot
 from test_dex_rl_ankle import CoupledSolver
 
@@ -19,6 +21,15 @@ class Mode(Enum):
     STOP = 1
     ZERO = 2
     WALKAMP = 3
+
+
+DRIVER_NAMES = (
+    [f'{side}_{joint}' for side in 'lr' for joint in
+     ('hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle_pitch', 'ankle_roll')]
+    + ['waist_yaw', 'waist_roll', 'waist_pitch', 'head_yaw', 'head_pitch']
+    + [f'{side}_{joint}' for side in 'lr' for joint in
+       ('shoulder_pitch', 'shoulder_roll', 'shoulder_yaw', 'elbow', 'wrist_yaw', 'wrist_pitch', 'wrist_roll')]
+)
 
 
 class FakeDexRL:
@@ -60,6 +71,10 @@ class HoldingStop:
     def __init__(self, data):
         self.data = data
         self.entries = 0
+        self.motor_num_ = data.joint_kp_p_.size
+        self.kp_pos_ = np.full(self.motor_num_, 50.)
+        self.kd_pos_ = np.ones(self.motor_num_)
+        self.kd_pos_[[4, 10]] = 3.
 
     def on_enter(self):
         self.entries += 1
@@ -72,9 +87,8 @@ class HoldingStop:
         self.data.q_d_[6:] = self.position
         self.data.q_dot_d_[6:] = 0.
         self.data.tau_d_[6:] = 0.
-        self.data.joint_kp_p_.fill(50.)
-        self.data.joint_kd_p_.fill(1.)
-        self.data.joint_kd_p_[[4, 10]] = 3.
+        self.data.joint_kp_p_[:] = self.kp_pos_
+        self.data.joint_kd_p_[:] = self.kd_pos_
 
 
 class HardwareIntegrationTest(unittest.TestCase):
@@ -242,11 +256,17 @@ class HardwareIntegrationTest(unittest.TestCase):
 
     def test_walk_velocity_preserves_dex_rl_direction_and_clears_disabled_modes(self):
         axes = SimpleNamespace(y1=1., x1=1., x2=-1., selector=0.)
-        joy = SimpleNamespace(joy_map=axes, check_button_pressed_nums=lambda axes: axes.selector != 0.)
+        joy = SimpleNamespace(joy_map=axes, check_button_pressed_nums=lambda axes: axes.selector != 0.,
+                              max_x_plus_speed=.4, max_x_minus_speed=.3, max_y_speed=.3, max_yaw_speed=.45)
         flag = SimpleNamespace(enable=True, x_speed_command=.8, y_speed_command=-.5, yaw_speed_command=.8)
         self.assertEqual(_walk_velocity(joy, flag), (.4, -.3, .45))
         axes.y1, flag.x_speed_command = -1., -.5
         self.assertEqual(_walk_velocity(joy, flag), (-.3, -.3, .45))
+        axes.y1, axes.x1, axes.x2 = .125, 1 / 6, -1 / 9
+        flag.x_speed_command, flag.y_speed_command, flag.yaw_speed_command = .05, -.05, .05
+        self.assertEqual(_walk_velocity(joy, flag), (.05, -.05, .05))
+        joy.max_x_plus_speed, axes.y1, flag.x_speed_command = .38, 1., .38
+        self.assertEqual(_walk_velocity(joy, flag), (.35, -.05, .05))
         axes.y1 = axes.x1 = axes.x2 = .02
         self.assertEqual(_walk_velocity(joy, flag), ZERO)
         axes.selector = 1.
@@ -254,6 +274,29 @@ class HardwareIntegrationTest(unittest.TestCase):
         axes.selector = 0.
         flag.enable = False
         self.assertIsNone(_walk_velocity(joy, flag))
+
+    def test_joy_rejects_stale_or_malformed_commands(self):
+        stamp = SimpleNamespace(sec=10, nanosec=0)
+        joy = SimpleNamespace(header=SimpleNamespace(stamp=stamp), axes=[0.] * 12)
+        self.assertTrue(_joy_valid(joy, 10_100_000_000))
+        self.assertFalse(_joy_valid(joy, 10_310_000_000))
+        self.assertFalse(_joy_valid(joy, 9_990_000_000))
+        joy.axes[7] = .5
+        self.assertFalse(_joy_valid(joy, 10_100_000_000))
+        joy.axes[7] = 0.
+        joy.axes[2] = np.nan
+        self.assertFalse(_joy_valid(joy, 10_100_000_000))
+
+    def test_twist_velocity_requires_finite_values_and_preserves_sign(self):
+        message = SimpleNamespace(linear=SimpleNamespace(x=-1., y=.8),
+                                  angular=SimpleNamespace(z=-1.))
+        self.assertEqual(_twist_velocity(message), (-.3, .3, -.45))
+        message.linear.x = .9
+        self.assertEqual(_twist_velocity(message), (.4, .3, -.45))
+        message.linear.x, message.linear.y, message.angular.z = .033, .025, .075
+        self.assertEqual(_twist_velocity(message), (.033, .025, .075))
+        message.angular.z = np.inf
+        self.assertIsNone(_twist_velocity(message))
 
     def test_online_goals_change_motor_output_and_complete_the_stop(self):
         policy = WalkingPolicy()
@@ -320,35 +363,58 @@ class HardwareIntegrationTest(unittest.TestCase):
                 method()
 
 
-    def test_field_configuration_and_100k_zero(self):
-        valid = dict(sim=False, dt=.01, motor_num=31)
+    def test_field_configuration_and_100k_stop_and_zero(self):
+        modes = ['STOP', 'ZERO', 'WALKAMP']
+        interface = dict(
+            head_control_status=modes, waist_control_status=modes, arms_control_status=modes,
+            legs_control_status=[], left_arm_only_status=[], right_arm_only_status=[],
+            zero_pos=[0.] * 31, ct_scale=[2.] * 31, xsense_data_roll_offset=0.,
+            disable_joints=False, clip_actions=False,
+            joint_limits={name: {'min': -2., 'max': 2.} for name in DRIVER_NAMES},
+        )
+        joystick = dict(
+            initial_height=.95, min_height=.79, max_height=.99, x_command_offset=0., y_command_offset=0.,
+            yaw_command_offset=0., max_x_plus_speed=.4, max_x_minus_speed=.3, max_y_speed=.3, max_yaw_speed=.45,
+        )
+        valid = dict(sim=False, dt=.01, motor_num=31, control_tool='joystick',
+                     robot_interface=interface, joystick=joystick)
         _check_config(valid, contract)
+        _check_config(valid | {'robot_interface': interface | {'clip_actions': True}}, contract)
         for change in (dict(sim=True), dict(dt=.02), dict(motor_num=29)):
             with self.assertRaises(ValueError):
                 _check_config(valid | change, contract)
-        stop = SimpleNamespace(motor_num_=31, kp_pos_=np.ones(31), kd_pos_=np.ones(31))
+        for change in (dict(head_control_status=[]), dict(ct_scale=[1.]), dict(zero_pos=[np.nan] * 31),
+                       dict(right_arm_only_status=['STOP']), dict(disable_joints=True)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                _check_config(valid | {'robot_interface': interface | change}, contract)
+        io = FakeDexRL()
+        stop = HoldingStop(io.robot_data_)
         zero = SimpleNamespace(motor_num_=31, interp_step_=.01, interp_max_=.9,
                                zero_positions_=np.zeros(31), zero_positions_height_=np.ones(31),
                                kp_pos_=np.ones(31), kd_pos_=np.ones(31))
         _configure_states(stop, zero, contract)
         for value in (zero.zero_positions_, zero.zero_positions_height_):
             np.testing.assert_array_equal(value, contract['default_q'])
-        np.testing.assert_array_equal(zero.kp_pos_, contract['kp'])
-        np.testing.assert_array_equal(zero.kd_pos_, contract['kd'])
-        np.testing.assert_array_equal(stop.kp_pos_, np.ones(31))
+        for state in (stop, zero):
+            np.testing.assert_array_equal(state.kp_pos_, contract['kp'])
+            np.testing.assert_array_equal(state.kd_pos_, contract['kd'])
         self.assertEqual((zero.interp_step_, zero.interp_max_), (.01, .9))
+
+        hardware = HardwareCycle(io, stop, zero, None, Mode, publish=True)
+        flag = SimpleNamespace(fsm_state_command='gotoSTOP', enable=True)
+        hardware.step(flag, 0.)
+        self.assertEqual(io.sent[-1][0], Mode.STOP)
+        np.testing.assert_allclose(stop.position[4:6], [.14, .04])
+        np.testing.assert_array_equal(io.robot_data_.joint_kp_p_, contract['kp'])
+        np.testing.assert_array_equal(io.robot_data_.joint_kd_p_, contract['kd'])
         stop.motor_num_ = 29
         with self.assertRaisesRegex(ValueError, '31 field motors'):
             _configure_states(stop, zero, contract)
 
     def test_driver_layout_heads_and_distal_arm_ids(self):
-        legs = ('hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle_pitch', 'ankle_roll')
-        arms = ('shoulder_pitch', 'shoulder_roll', 'shoulder_yaw', 'elbow', 'wrist_yaw', 'wrist_pitch', 'wrist_roll')
-        names = ([f'{s}_{j}' for s in 'lr' for j in legs] +
-                 ['waist_yaw','waist_roll','waist_pitch','head_yaw','head_pitch'] +
-                 [f'{s}_{j}' for s in 'lr' for j in arms])
         ids = [*range(51,57), *range(61,67), 33,32,31,1,2, *range(11,18), *range(21,28)]
-        mapping = SimpleNamespace(whole_motor_nums=31, get_index_by_name=names.index, get_id_by_index=ids.__getitem__)
+        mapping = SimpleNamespace(whole_motor_nums=31, get_index_by_name=DRIVER_NAMES.index,
+                                  get_id_by_index=ids.__getitem__)
         _check_layout(contract['joint_names'], mapping)
         for first in (15, 21, 28):
             wrong = ids.copy()

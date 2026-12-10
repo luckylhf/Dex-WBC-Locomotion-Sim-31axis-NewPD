@@ -12,3 +12,5 @@ protobuf==7.36.2
 pyopengl==3.1.10
 typing-extensions==4.16.0
 zipp==4.1.2
+# PyYAML is required by real_wbc.node (real-robot entry) and is installed separately
+# in the on-robot venv; it is not part of the offline simulation wheels.

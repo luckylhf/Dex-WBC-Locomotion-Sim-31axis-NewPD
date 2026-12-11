@@ -56,7 +56,7 @@
       "directory": "Dex-RL-31axis/Deploy_Tienkung",
       "reference_sha256": {
         "common/body_id_map.py": "f428dc839262b0c799e8820070b12c24e002e127e44a814bb935eb92379d5f59",
-        "common/robot_interface.py": "2b896dec66aa85578a56dd58eed20f092b717c79b514231ca25bc350f3147c07",
+        "common/robot_interface.py": "9daa4316fce2dbe88601d62515bfe5d1412f9d654eb4209ecc0a3f67e243d13f",
         "common/joystick.py": "80d0582276f1c40c35fdf3869830e74578c1caa91cb197f86c5a373b9349ba76",
         "policy/stop/fsm_stop.py": "8986f11bc77e9a42d528f4618571f9742f278bf1ef7694e406463813662457f8",
         "policy/zero/fsm_zero.py": "f3552261e9a91023572468a3caa598e8464a4716bf8586b6647f85777fa983b4",
@@ -66,6 +66,17 @@
     },
     "default_walk_button": "B",
     "default_ct_scale_profile": "sdk",
+    "default_fault_mode": "reference",
+    "fault_modes": ["reference", "damping"],
+    "head_isolation": {
+      "argument": "--disable-head YAW_RAD PITCH_RAD",
+      "default": false,
+      "coordinates": "Fixed head yaw and pitch in joint coordinates, in radians",
+      "active_motor_groups": ["leg", "waist", "arm"],
+      "policy_joint_count": 31
+    },
+    "damping_joy_feedback_timeout_seconds": 0.3,
+    "cmd_vel_sbus_freshness_seconds": 0.3,
     "cmd_vel_timeout_seconds": 0.5,
     "control_hz": 100,
     "policy_hz": 50,

@@ -43,6 +43,7 @@ class WalkingPolicy:
             raise ValueError('This hardware entry requires a proprioceptive WBC policy')
         self.kp = np.array(contract['kp'], dtype=float)
         self.kd = np.array(contract['kd'], dtype=float)
+        self.on_inference_error = None
         self.fixed_head_joints = None
         if fixed_head_position is not None:
             indices = head_indices(contract)
@@ -71,7 +72,8 @@ class WalkingPolicy:
         ctl.frame = 0
         ctl.reference['goal'][0] = preview.goal(frame, fixed_joints=self.fixed_head_joints)
         ctl.reference['root_R'][0] = yaw_rot(self.heading + preview.angles[frame])
-        target = ctl.step(state.position, state.velocity, quaternion, gyro)
+        target = ctl.step(state.position, state.velocity, quaternion, gyro,
+                          on_inference_error=self.on_inference_error)
         if self.fixed_head_joints is not None:
             indices, position = self.fixed_head_joints
             target[indices] = position
@@ -83,7 +85,8 @@ class WalkingPolicy:
 class HardwareCycle:
     """100 Hz Dex-RL motor cycle. Only alternate ticks update the WBC target."""
 
-    def __init__(self, interface, stop, zero, policy, states, *, publish=False, fixed_head_position=None):
+    def __init__(self, interface, stop, zero, policy, states, *, publish=False,
+                 reference=False, fixed_head_position=None):
         if not interface.initialized or interface.sim is not False or interface.fun_s2p is None:
             raise ValueError('HardwareCycle requires an initialized Dex-RL real interface and ankle solver')
         self.interface = interface
@@ -93,6 +96,7 @@ class HardwareCycle:
         self.policy = policy
         self.states = states
         self.publish = publish
+        self.reference = reference
         self.phase = states.STOP
         self._stop_holding = False
         self._damping = False
@@ -120,12 +124,12 @@ class HardwareCycle:
         io, data, tail = self.interface, self.data, self.tail
         io.update_sensor_states()
         io.update_robot_state()
-        if ('head' in self.feedback_groups
+        if (not self.reference and 'head' in self.feedback_groups
                 and time.monotonic() - io.last_received.get('head', -np.inf) > io.feedback_timeout):
             raise TimeoutError('31-axis head motor feedback missing or stale')
         data.time_now_ = time_passed
         feedback = JointState(*(values[tail].copy() for values in (data.q_a_, data.q_dot_a_, data.tau_a_)))
-        if not flag.enable:
+        if not self.reference and not flag.enable:
             flag.fsm_state_command = 'gotoSTOP'
             return self.damping_stop(flag, feedback.position)
         if self._damping and flag.fsm_state_command != 'gotoZERO':
@@ -141,12 +145,16 @@ class HardwareCycle:
             serial_command = JointCommand(*(value.copy() for value in command))
             return serial_command
 
-        command = self.transmission.control_cycle(feedback, joint_control)
+        command = self.transmission.control_cycle(feedback, joint_control, check_success=not self.reference)
         result = self._send(command, flag)
         self._last_serial_command = serial_command
         return result
 
     def _feedback_fresh_for_zero(self):
+        # Reference feedback waits for the first packet from each active group in the driver.
+        # The 0.10 s readiness and rearm check is part of the NewPD damping path.
+        if self.reference:
+            return True
         now = time.monotonic()
         return all(now - self.interface.last_received.get(group, -np.inf) <= ZERO_FEEDBACK_MAX_AGE
                    for group in self.feedback_groups)
@@ -200,7 +208,8 @@ class HardwareCycle:
         self._transition(flag, state, wbc_requested)
         if self.phase != self.states.WALKAMP:
             if self.phase == self.states.STOP and not self._stop_holding:
-                # Dex-RL STOP latches the measured pose after parallel-to-serial conversion.
+                # Both fault modes share NewPD's STOP pose latch and contract gains.
+                # The measured pose is in serial coordinates after the ankle conversion.
                 self.stop_state.on_enter()
                 self._stop_holding = True
             controller = self.stop_state if self.phase == self.states.STOP else self.zero

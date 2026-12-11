@@ -3,6 +3,7 @@ Robot Interface
 Python equivalent of the C++ RobotInterface class
 """
 from __future__ import annotations
+from queue import Empty
 from threading import Lock
 import yaml
 import os
@@ -70,6 +71,9 @@ class RobotInterface(ABC):
 class RobotInterfaceImpl(RobotInterface):
     """机器人接口具体实现"""
 
+    # 国创兼容由 NewPD 在接口实例上显式开启。
+    reference_feedback = False
+
     def __init__(self, robot_data: RobotData, config_path: str = '', sim=None, *, fixed_head_position=None):
         super().__init__(robot_data)
         self.initialized = False
@@ -94,15 +98,16 @@ class RobotInterfaceImpl(RobotInterface):
                 raise ValueError('Expected two finite fixed head joint angles')
 
         self._motor_ids_by_group = {}
+        self._isolated_motor_ids = set()
         start = 0
         for group in ('leg', 'waist', 'head', 'arm'):
             count = getattr(self.id_map, f'{group}_motor_nums')
+            motor_ids = {self.id_map.get_id_by_index(i) for i in range(start, start + count)}
             if group == 'head' and self._fixed_head_position is not None:
                 self._head_slice = slice(start, start + count)
+                self._isolated_motor_ids = motor_ids
             else:
-                self._motor_ids_by_group[group] = {
-                    self.id_map.get_id_by_index(i) for i in range(start, start + count)
-                }
+                self._motor_ids_by_group[group] = motor_ids
             start += count
 
 
@@ -311,6 +316,11 @@ class RobotInterfaceImpl(RobotInterface):
     def _latest(self, group):
         with self._feedback_lock:
             sample = self._feedback.get(group)
+        if self.reference_feedback:
+            # 国创入口先等每组首帧，之后复用最后一帧。
+            if sample is None:
+                raise Empty(f'{group} feedback has not arrived')
+            return sample
         if sample is None:
             raise TimeoutError(f'{group} feedback is absent')
         msg, received = sample
@@ -336,12 +346,15 @@ class RobotInterfaceImpl(RobotInterface):
         values = [msg.euler.yaw, msg.euler.pitch, msg.euler.roll + self.xsense_roll_offset,
                   msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z,
                   msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z]
-        if not np.isfinite(values).all():
+        if not self.reference_feedback and not np.isfinite(values).all():
             raise ValueError('Non-finite IMU feedback')
         self.robot_data_.imu_data_[:9] = values
         self.last_received['imu'] = received
 
     def update_robot_state(self):
+        if self.reference_feedback:
+            self._update_reference_motor_state()
+            return
         rows = np.empty((self.id_map.whole_motor_nums, 4))
         if self._fixed_head_position is not None:
             # Fixed model coordinates are assigned after motor calibration.
@@ -393,6 +406,42 @@ class RobotInterfaceImpl(RobotInterface):
         data.temperature_a[:] = rows[:, 3]
         self.last_received.update(received)
         self._motor_feedback_received = True
+
+    def _update_reference_motor_state(self):
+        samples = {group: self._latest(group) for group in self._motor_ids_by_group}
+        data = self.robot_data_
+        joints = slice(self.floating_base_dof, None)
+        # 反馈缺轴时沿用上次的电机坐标。WBC 会在本周期内把脚踝状态改为串联坐标。
+        data.q_a_[joints] = data.q_a_last[joints]
+        data.q_dot_a_[joints] = data.qdot_a_last[joints]
+        data.tau_a_[joints] = data.tor_a_last[joints]
+        for group, (msg, received) in samples.items():
+            # 沿用源包的读取方式，按已知 ID 更新各轴，从反馈原样取值。
+            for status in msg.status:
+                if status.name in self._isolated_motor_ids:
+                    continue
+                index = self.id_map.get_index_by_id(status.name)
+                if index < 0:
+                    continue
+                joint = index + self.floating_base_dof
+                direction = self.motor_dir[index]
+                position = (status.pos - self.zero_pos[index]) * direction + self.zero_offset[index]
+                turn = -1. if position > math.pi else 1. if position < -math.pi else 0.
+                self.zero_cnt[index] = turn
+                data.q_a_[joint] = data.q_a_last[joint] = position + turn * 2.0 * math.pi
+                data.q_dot_a_[joint] = data.qdot_a_last[joint] = status.speed * direction
+                data.tau_a_[joint] = data.tor_a_last[joint] = status.current * self.ct_scale[index] * direction
+                data.temperature_a[index] = status.temperature
+            self.last_received[group] = received
+        if self._fixed_head_position is not None:
+            # 隔离角度直接使用关节坐标，不能经过电机零位或轴向换算。
+            head = slice(self.floating_base_dof + self._head_slice.start,
+                         self.floating_base_dof + self._head_slice.stop)
+            data.q_a_[head] = data.q_a_last[head] = self._fixed_head_position
+            data.q_dot_a_[head] = data.qdot_a_last[head] = 0.
+            data.tau_a_[head] = data.tor_a_last[head] = 0.
+            data.temperature_a[self._head_slice] = 0.
+            self.zero_cnt[self._head_slice] = 0.
 
     def update_sensor_states(self):
         self.get_imu_data()

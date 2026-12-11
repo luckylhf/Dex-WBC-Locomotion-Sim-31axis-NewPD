@@ -83,13 +83,15 @@ def _bringup(context):
     subprocess.run([python, '-m', 'real_wbc.check_env', *driver_args],
                    cwd=root, env=env, check=True)
 
-    controller_args = [*driver_args, '--walk-button', argument('walk_button')]
+    controller_args = [*driver_args, '--walk-button', argument('walk_button'),
+                       '--fault-mode', argument('fault_mode')]
     if publish:
         controller_args.append('--publish')
     controller = ExecuteProcess(
         cmd=[python, '-m', 'real_wbc.node', *controller_args],
         cwd=str(root), env=env, output='screen', on_exit=_controller_exited,
     )
+    # Both modes use the same startup probe. The controller selects the runtime fault handling.
     return _start_when_ready(vendor_launches, controller, publish, head_isolated=bool(fixed_head_position))
 
 
@@ -188,6 +190,7 @@ def generate_launch_description():
                               description='Robot-specific 31-axis calibration YAML'),
         DeclareLaunchArgument('ct_scale_profile', default_value='sdk', choices=['sdk', 'legacy', 'config']),
         DeclareLaunchArgument('walk_button', default_value='b', choices=['a', 'b']),
+        DeclareLaunchArgument('fault_mode', default_value='reference', choices=['reference', 'damping']),
         DeclareLaunchArgument('publish', default_value='false', choices=['false', 'true']),
         DeclareLaunchArgument('disable_head', default_value='', description='Fixed head yaw and pitch in radians'),
         OpaqueFunction(function=_bringup),

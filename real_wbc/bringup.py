@@ -21,7 +21,7 @@ def main(argv=None):
 
     if args.controller_only:
         controller_args = ['--dex-rl-root', driver_root, '--walk-button', args.walk_button,
-                           '--ct-scale-profile', args.ct_scale_profile]
+                           '--ct-scale-profile', args.ct_scale_profile, '--fault-mode', args.fault_mode]
         if config_path:
             controller_args += ['--config', config_path]
         if head_angles:
@@ -42,6 +42,7 @@ def main(argv=None):
         'config': config_path,
         'ct_scale_profile': args.ct_scale_profile,
         'walk_button': args.walk_button,
+        'fault_mode': args.fault_mode,
         'publish': str(args.publish).lower(),
         'disable_head': ' '.join(head_angles),
     }

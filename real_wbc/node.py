@@ -14,6 +14,7 @@ from .head_mode import HEAD_COMMAND_TOPIC, add_head_argument, check_head_positio
 from .torque_scale import add_torque_scale_argument, torque_scales
 
 MOTOR_TOPICS = ('/leg/cmd_ctrl', '/waist/cmd_ctrl', '/head/cmd_ctrl', '/arm/cmd_ctrl')
+HEAD_WRITER_ERROR = 'Another ROS node is publishing head motor commands in isolation mode'
 PERIOD = .01
 JOY_TIMEOUT = .3
 CMD_VEL_TIMEOUT = .5
@@ -51,12 +52,14 @@ def _joy_stamp_ns(message):
     return 0 if stamp is None else stamp.sec * 1_000_000_000 + stamp.nanosec
 
 
-def _joy_valid(message, now_ns):
+def _joy_valid(message, now_ns=None):
     axes = message.axes
     if len(axes) < 12 or not all(math.isfinite(x) and -1. <= x <= 1. for x in axes[:12]):
         return False
     if any(x not in (-1., 0., 1.) for x in axes[4:12]):
         return False
+    if now_ns is None:
+        return True
     stamp_ns = _joy_stamp_ns(message)
     return stamp_ns == 0 or 0 <= now_ns - stamp_ns <= round(JOY_TIMEOUT * 1e9)
 
@@ -192,6 +195,8 @@ def argument_parser(driver_root=None):
     add_torque_scale_argument(parser)
     add_head_argument(parser)
     parser.add_argument('--walk-button', choices=('a', 'b'), default='b', help='SBUS button that enables WBC (default: b)')
+    parser.add_argument('--fault-mode', choices=('reference', 'damping'), default='reference',
+                        help='Use Tienkung reference fault handling (default), or NewPD fault damping')
     parser.add_argument('--publish', action='store_true', help='Send commands to the real motor topics')
     return parser
 
@@ -199,6 +204,7 @@ def argument_parser(driver_root=None):
 def main(argv=None):
     parser = argument_parser()
     args = parser.parse_args(argv)
+    reference = args.fault_mode == 'reference'
     if args.publish and args.disable_head is not None and args.config is None:
         parser.error('Set --config to the robot-specific 31-axis calibration before publishing with --disable-head')
 
@@ -231,6 +237,8 @@ def main(argv=None):
 
     from .control import HardwareCycle, WalkingPolicy
 
+    if reference and not hasattr(RobotInterfaceImpl, 'reference_feedback'):
+        parser.error('Reference fault mode requires a driver with 31-axis reference feedback support')
     driver_options = {}
     if fixed_head_position is not None:
         if 'fixed_head_position' not in signature(RobotInterfaceImpl).parameters:
@@ -244,6 +252,8 @@ def main(argv=None):
     commands_attempted = False
 
     class WBCMotorInterface(_AnkleConversionGuard, RobotInterfaceImpl):
+        reference_feedback = reference
+
         def load_config(self):
             super().load_config()
             if scales is not None:
@@ -255,7 +265,7 @@ def main(argv=None):
                 raise RuntimeError('Another ROS node is publishing on the Dex-RL motor command topics')
             if not loop.is_damping:
                 if outside_head_writer():
-                    raise RuntimeError('Another ROS node is publishing head motor commands in isolation mode')
+                    raise RuntimeError(HEAD_WRITER_ERROR)
                 missing_subscribers = missing_command_subscribers()
                 if missing_subscribers:
                     raise RuntimeError(f'Missing motor command subscribers: {missing_subscribers}')
@@ -277,6 +287,7 @@ def main(argv=None):
     try:
         interface.init(node, publish_commands=args.publish)
         node.get_logger().info(f'Feedback torque scale profile: {args.ct_scale_profile}')
+        node.get_logger().info(f'Fault mode: {args.fault_mode}')
         command_topics = set(MOTOR_TOPICS)
         if fixed_head_position is not None:
             command_topics.remove(HEAD_COMMAND_TOPIC)
@@ -289,8 +300,11 @@ def main(argv=None):
             raise RuntimeError('Head isolation must not register a head motor command publisher')
         if not args.publish and topics.intersection(MOTOR_TOPICS):
             raise RuntimeError('Shadow mode must not register motor command publishers')
+        if reference:
+            policy.on_inference_error = lambda error: node.get_logger().warning(
+                f'ONNX inference failed, reusing the buffered action: {error}')
         loop = HardwareCycle(interface, stop, zero, policy, FSMStateName,
-                             publish=args.publish, fixed_head_position=fixed_head_position)
+                             publish=args.publish, reference=reference, fixed_head_position=fixed_head_position)
         button_axis = 8 if args.walk_button == 'a' else 9
         joy_time = None
         joy_stamp_ns = 0
@@ -308,13 +322,15 @@ def main(argv=None):
         start = time.monotonic()
 
         def shared_command_topics():
-            return args.publish and any(node.count_publishers(topic) > 1 for topic in command_topics)
+            # The NewPD damping mode checks command ownership for active motors.
+            return not reference and args.publish and any(node.count_publishers(topic) > 1 for topic in command_topics)
 
         def outside_head_writer():
+            # Isolation relies on the head remaining fixed regardless of the fault mode.
             return args.publish and fixed_head_position is not None and node.count_publishers(HEAD_COMMAND_TOPIC) > 0
 
         def missing_command_subscribers():
-            if not args.publish:
+            if reference or not args.publish:
                 return []
             return [topic for topic in sorted(command_topics) if node.count_subscribers(topic) == 0]
 
@@ -346,20 +362,24 @@ def main(argv=None):
 
         def remote_allowed(now):
             return (fault is None and loop.walk_ready and joy_fresh(now) and joy_velocity is not None
-                    and flag.enable and flag.fsm_state_command == 'gotoWALKAMP' and not stop_requested)
+                    and flag.enable and not joystick.check_button_pressed_nums(joystick.joy_map)
+                    and flag.fsm_state_command == 'gotoWALKAMP' and not stop_requested)
 
         def receive_joy(message):
             nonlocal joy_time, joy_stamp_ns, joy_velocity, walk_pressed, d_pressed
             nonlocal zero_requested, stop_requested, wbc_requested, remote_velocity
-            clock_ns = node.get_clock().now().nanoseconds
+            # The reference uses SBUS in arrival order, without a source timestamp watchdog.
+            clock_ns = None if reference else node.get_clock().now().nanoseconds
             if not _joy_valid(message, clock_ns):
                 return
-            stamp_ns = _joy_stamp_ns(message)
+            stamp_ns = 0 if reference else _joy_stamp_ns(message)
             if stamp_ns and stamp_ns <= joy_stamp_ns:
                 return
             now = time.monotonic()
             if joy_time is not None and not joy_fresh(now):
-                latch_fault('Joy timed out')
+                remote_velocity = None
+                if not reference:
+                    latch_fault('Joy timed out')
             if stamp_ns:
                 joy_stamp_ns = stamp_ns
             joy_time = now - (clock_ns - stamp_ns) / 1e9 if stamp_ns else now
@@ -370,10 +390,13 @@ def main(argv=None):
             d_pressed, walk_pressed = d_down, walk_down
             joystick.joy_map_read(message)
             joystick.joy_flag_update()
-            joy_velocity = _walk_velocity(joystick, flag)
-            if not flag.enable:
+            velocity = _walk_velocity(joystick, flag)
+            if not reference or velocity is not None:
+                joy_velocity = velocity
+            if not flag.enable and not reference:
                 latch_fault('Joystick disabled control')
                 return
+            # In reference mode F freezes the last walk velocity. C still has priority.
             if message.axes[10] == 1.:
                 stop_requested = True
                 zero_requested = False
@@ -382,7 +405,7 @@ def main(argv=None):
                 zero_requested = True
             if flag.fsm_state_command != 'gotoWALKAMP':
                 wbc_requested = False
-            elif walk_edge and joy_velocity is not None:
+            elif walk_edge and velocity is not None:
                 wbc_requested = True
             if not remote_allowed(now):
                 remote_velocity = None
@@ -400,12 +423,14 @@ def main(argv=None):
                 latch_fault('Another ROS node is publishing on the Dex-RL motor command topics')
                 return
             if outside_head_writer():
-                latch_fault('Another ROS node is publishing head motor commands in isolation mode')
+                if reference:
+                    raise RuntimeError(HEAD_WRITER_ERROR)
+                latch_fault(HEAD_WRITER_ERROR)
                 send_damping()
                 return
             if joy_time is None:
                 return
-            if not joy_fresh(now):
+            if not reference and not joy_fresh(now):
                 latch_fault('Joy timed out')
                 send_damping()
                 return
@@ -444,6 +469,13 @@ def main(argv=None):
                     node.get_logger().warning(
                         f'ZERO is not ready. Wait for it to settle, then press {args.walk_button.upper()} again.')
             except CONTROL_FAULTS as error:
+                if reference:
+                    if isinstance(error, Empty):
+                        # Retry initial ZERO once every active feedback group has a first frame.
+                        zero_requested = rearming
+                        return
+                    # An uncaught control error ends the reference loop without a damping frame.
+                    raise
                 latch_fault(f'{type(error).__name__}: {error}')
                 send_damping()
 
@@ -456,7 +488,7 @@ def main(argv=None):
         except (KeyboardInterrupt, ExternalShutdownException):
             pass
         finally:
-            if args.publish and rclpy.ok():
+            if not reference and args.publish and rclpy.ok():
                 send_damping()
     finally:
         node.destroy_node()

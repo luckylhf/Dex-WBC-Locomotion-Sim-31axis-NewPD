@@ -6,7 +6,7 @@
 
 `run_real.sh` 调用本目录的 `launch/real.launch.py`，等厂商节点反馈就绪后启动 NewPD shadow。厂商节点已启动时可加 `--controller-only`。按 D 校验反馈并计算控制目标。真机命令发布和控制权切换按 NewPD 的部署说明操作。真机回零为 D、默认接入为 B、正常启用时锁姿为 C。[NewPD 真机入口与按键](../../README.md#真机部署)
 
-在头部已经硬件禁能并固定的现场，可在 NewPD 启动命令中用 `--disable-head YAW_RAD PITCH_RAD` 跳过头部驱动收发。[头部固定测试](../../real_wbc/REAL_ROBOT_DEPLOY.md#31-头部固定时测试其余-29-轴)
+在头部已经硬件禁能并固定的现场，可在 NewPD 启动命令中用 `--disable-head YAW_RAD PITCH_RAD` 跳过头部驱动收发。两个角度填写现场实测的关节坐标，单位为 rad。[头部固定测试](../../real_wbc/REAL_ROBOT_DEPLOY.md#35-头部固定时测试其余-29-轴)
 
 独立 `rl_control` 和旧版策略需要原生 29 轴 Dex-RL 部署包。从 NewPD 根目录运行 `./run.sh keyboard` 启动原生仿真。ROS 仿真先运行 `./ros_sim/run.sh build` 构建消息，再运行 `./ros_sim/run.sh --viewer --out out/ros-01`。真机入口为 `./run_real.sh`。[仿真与真机入口](../../README.md)
 

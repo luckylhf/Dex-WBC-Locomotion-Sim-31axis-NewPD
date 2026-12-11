@@ -3,6 +3,7 @@
 from importlib import import_module
 from pathlib import Path
 import sys
+import time
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -160,11 +161,50 @@ class HeadIsolationTest(unittest.TestCase):
                 self.assertAlmostEqual(self.node.packets['/arm/cmd_ctrl'][-1].cmds[0].pos, .017)
         self.assertNotIn('/head/cmd_ctrl', self.node.packets)
 
+        self.node.subscriptions['/arm/status'](motor_status([*BODY_IDS['arm'], 1], bad_motor=1))
+        with self.assertRaisesRegex(ValueError, 'arm motor feedback IDs'):
+            driver.update_robot_state()
         self.node.subscriptions['/arm/status'](motor_status(BODY_IDS['arm'], bad_motor=11))
         last_position = self.data.q_a_.copy()
         with self.assertRaisesRegex(ValueError, 'Non-finite feedback from motor 11'):
             driver.update_robot_state()
         np.testing.assert_array_equal(self.data.q_a_, last_position)
+
+    def test_reference_isolation_uses_cached_body_and_quarantines_misrouted_head_ids(self):
+        fixed_head = (.22, -.17)
+        driver = self.make_driver(fixed_head_position=fixed_head)
+        driver.reference_feedback = True
+        driver.xsense_roll_offset = .1
+        cached_at = time.monotonic() - 10.
+        for group, ids in BODY_IDS.items():
+            msg = motor_status(ids)
+            del msg.header
+            driver._feedback[group] = msg, cached_at
+        arm = driver._feedback['arm'][0]
+        rogue_head = motor_status([1, 2], bad_motor=1).status
+        rogue_head[1].pos = 1.
+        rogue_head[1].error = 17
+        arm.status.extend(rogue_head)
+        driver._head_motor_status_callback(motor_status([1, 2], bad_motor=2))
+        xyz = SimpleNamespace(x=0., y=0., z=0.)
+        imu = SimpleNamespace(euler=SimpleNamespace(yaw=0., pitch=0., roll=.2),
+                              angular_velocity=xyz, linear_acceleration=xyz)
+        driver._feedback['imu'] = imu, cached_at
+        driver.update_sensor_states()
+        driver.update_robot_state()
+
+        self.assertEqual(driver.last_received, dict.fromkeys((*BODY_IDS, 'imu'), cached_at))
+        self.assertAlmostEqual(self.data.imu_data_[2], .3)
+        np.testing.assert_array_equal(self.data.q_a_[21:23], fixed_head)
+        np.testing.assert_array_equal(self.data.q_a_last[21:23], fixed_head)
+        np.testing.assert_array_equal(self.data.q_dot_a_[21:23], [0., 0.])
+        np.testing.assert_array_equal(self.data.tau_a_[21:23], [0., 0.])
+        np.testing.assert_array_equal(self.data.temperature_a[15:17], [0., 0.])
+        np.testing.assert_allclose(
+            [self.data.q_a_[23], self.data.q_dot_a_[23], self.data.tau_a_[23]], [-.19, -.2, -.6],
+        )
+        self.assertNotIn('/head/status', self.node.subscriptions)
+        self.assertNotIn('/head/cmd_ctrl', self.node.packets)
 
     def test_standard_driver_rejects_bad_head_and_sends_both_head_ids(self):
         driver = self.make_driver()

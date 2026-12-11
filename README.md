@@ -62,9 +62,11 @@ MuJoCo 窗口打开后，机器人原地站立。速度只在收到操作指令�
 
 厂商节点已启动时，加 `--controller-only` 只启动 NewPD。真机反馈力矩默认使用 DEX SDK 的 31 轴扭矩系数。可加 `--ct-scale-profile legacy` 切回原驱动系数，或加 `--ct-scale-profile config` 使用现场 YAML 的 `ct_scale`。
 
-头部已在硬件侧禁能并固定时，可用 `--disable-head YAW_RAD PITCH_RAD` 仅接入其余 29 轴。[头部固定测试](real_wbc/REAL_ROBOT_DEPLOY.md#31-头部固定时测试其余-29-轴)
+头部已在硬件侧禁能并固定时，可用 `--disable-head YAW_RAD PITCH_RAD` 仅接入其余 29 轴，策略仍使用 31 轴契约。该选项支持两种故障处理模式。[头部固定测试](real_wbc/REAL_ROBOT_DEPLOY.md#35-头部固定时测试其余-29-轴)
 
 默认以 shadow 模式启动。按 **D** 触发反馈校验和控制计算，电机命令发布保持关闭。按部署说明确认 EtherCAT 控制权和现场反馈后，退出 shadow，再加 `--publish` 重启。真机按 **D** 回到 100K Q0。ZERO 就绪后摇杆归中，默认按 **B** 接入 WBC，约 0.30 s 过渡结束后才接受行走速度。可通过 `--walk-button a` 选择 A。正常启用时按 **C** 锁存实测姿态。WBC 就绪后可用 `/wbc/cmd_vel`，0.5 s 未更新时回到手柄速度。真机 ZERO、C 和 WBC 共用控制契约的 31 轴增益。当前版本尚待真机验收。 [环境安装与接管流程](real_wbc/REAL_ROBOT_DEPLOY.md) · [控制契约](bundle/contract.json)
+
+默认 `--fault-mode reference`，按国创参考运控的方式在运行中复用最后收到的反馈和手柄状态。加 `--fault-mode damping` 可启用 NewPD 的反馈超时和故障阻尼处理。两档的 C 键均使用 NewPD 的位置保持。 [真机故障处理模式](real_wbc/REAL_ROBOT_DEPLOY.md#41-真机故障处理模式)
 
 [发布文件与标定入口](release/README.md) · [模型资产说明](bundle/robot_assets/CHANGES.md) · [第三方声明](licenses/Dex-BlinkMimic-THIRD_PARTY_NOTICES.md) · [真机部署说明](real_wbc/REAL_ROBOT_DEPLOY.md)
 

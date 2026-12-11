@@ -438,6 +438,11 @@ class HardwareIntegrationTest(unittest.TestCase):
         self.assertEqual(io.sent, [])
 
     def test_fixed_head_mode_can_transition_from_zero_to_wbc(self):
+        for reference in (False, True):
+            with self.subTest(reference=reference):
+                self._check_fixed_head_transition(reference)
+
+    def _check_fixed_head_transition(self, reference):
         fixed = check_head_position((.12, -.18), contract)
         indices = head_indices(contract)
         io = FakeDexRL()
@@ -451,16 +456,23 @@ class HardwareIntegrationTest(unittest.TestCase):
 
         io.update_sensor_states = update_without_head
         policy = WalkingPolicy(fixed_head_position=fixed)
+        inference_errors = []
+        if reference:
+            io.feedback_age = .7
+            policy.on_inference_error = inference_errors.append
+            policy.controller.session = SimpleNamespace(run=self._fail_inference)
         zero = SimpleNamespace(on_enter=lambda: None, on_exit=lambda: None,
                                run=lambda flag: np.copyto(data.q_d_, data.q_a_),
                                q_factor_=1., interp_max_=1.)
-        loop = HardwareCycle(io, HoldingStop(data), zero, policy, Mode, fixed_head_position=fixed)
+        loop = HardwareCycle(io, HoldingStop(data), zero, policy, Mode,
+                             reference=reference, fixed_head_position=fixed)
         flag = SimpleNamespace(fsm_state_command='gotoZERO', enable=True)
         for tick in range(25):
             loop.step(flag, tick * .01)
         flag.fsm_state_command = 'gotoWALKAMP'
         loop.step(flag, .25, wbc_requested=True)
         self.assertEqual(loop.phase, Mode.WALKAMP)
+        self.assertEqual(len(inference_errors), int(reference))
         np.testing.assert_allclose(loop.target[indices], fixed)
         count = len(contract['joint_names'])
         goal = policy.controller.reference['goal'][0].reshape(contract['goal_frames'], -1)
@@ -473,10 +485,68 @@ class HardwareIntegrationTest(unittest.TestCase):
         )
         self.assertEqual(io.sent, [])
 
+    @staticmethod
+    def _fail_inference(*_):
+        raise RuntimeError('simulated ONNX failure')
+
     def test_fixed_head_angles_must_be_finite_and_within_policy_limits(self):
         for angles in ((np.nan, 0.), (0., np.inf), (2., 0.), (0., .5), (0.,)):
             with self.subTest(angles=angles), self.assertRaises(ValueError):
                 check_head_position(angles, contract)
+
+    def test_reference_zero_can_settle_on_cached_feedback_and_c_uses_newpd_gains(self):
+        io = FakeDexRL()
+        data = io.robot_data_
+        io.feedback_age = .6
+        zero = SimpleNamespace(on_enter=lambda: None, on_exit=lambda: None,
+                               run=lambda _flag: np.copyto(data.q_d_, data.q_a_),
+                               motor_num_=31, q_factor_=1., interp_step_=.01, interp_max_=.9,
+                               zero_positions_=np.zeros(31), zero_positions_height_=np.zeros(31),
+                               kp_pos_=np.ones(31), kd_pos_=np.ones(31))
+        policy = SimpleNamespace(kp=np.array(contract['kp']), kd=np.array(contract['kd']),
+                                 enter=lambda _quat: None, step=lambda state, *_: state.position)
+        stop = HoldingStop(data)
+        _configure_states(stop, zero, contract)
+        hardware = HardwareCycle(io, stop, zero, policy, Mode, publish=True, reference=True)
+        flag = SimpleNamespace(fsm_state_command='gotoZERO', enable=True)
+        for i in range(23):
+            hardware.step(flag, i * .01)
+        flag.fsm_state_command = 'gotoWALKAMP'
+        hardware.step(flag, .23, wbc_requested=True)
+        self.assertEqual(hardware.phase, Mode.WALKAMP)
+
+        flag.fsm_state_command, flag.enable = 'gotoSTOP', False
+        hardware.step(flag, .24)
+        self.assertEqual(hardware.phase, Mode.STOP)
+        self.assertFalse(hardware.is_damping)
+        np.testing.assert_array_equal(data.joint_kp_p_, contract['kp'])
+        np.testing.assert_array_equal(data.joint_kd_p_, contract['kd'])
+
+    def test_reference_inference_uses_the_initialized_then_last_action_buffer(self):
+        controller = Controller.__new__(Controller)
+        controller.frames = 8
+        controller.q0 = np.array([.25, -.25], dtype=np.float32)
+        controller.alpha = np.full(2, .5, dtype=np.float32)
+        controller.contract = {'history': 2, 'action_clip': 1.}
+        controller.reference = {'goal': np.zeros((8, 1), dtype=np.float32)}
+        controller.observation = lambda *_: np.zeros(1, dtype=np.float32)
+        controller.joint_pos_limits = None
+        controller.reset()
+        errors = []
+
+        def fail(*_):
+            raise RuntimeError('inference failure')
+
+        controller.session = SimpleNamespace(run=fail)
+        args = None, None, None, None
+        np.testing.assert_array_equal(controller.step(*args, on_inference_error=errors.append), controller.q0)
+        controller.session.run = lambda *_: [np.array([[.5, -.5]], dtype=np.float32)]
+        target = controller.step(*args)
+        controller.session.run = fail
+        np.testing.assert_array_equal(controller.step(*args, on_inference_error=errors.append), target)
+        self.assertEqual([str(error) for error in errors], ['inference failure', 'inference failure'])
+        with self.assertRaisesRegex(RuntimeError, 'inference failure'):
+            controller.step(*args)
 
     def test_hardware_serial_targets_agree_with_native_100k(self):
         # Drive independent native and hardware reference planners with the

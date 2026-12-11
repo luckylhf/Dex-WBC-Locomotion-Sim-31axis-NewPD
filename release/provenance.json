@@ -66,6 +66,8 @@
     },
     "default_walk_button": "B",
     "default_ct_scale_profile": "sdk",
+    "default_joy_loss_mode": "hold-last",
+    "joy_feedback_timeout_seconds": 0.3,
     "cmd_vel_timeout_seconds": 0.5,
     "control_hz": 100,
     "policy_hz": 50,

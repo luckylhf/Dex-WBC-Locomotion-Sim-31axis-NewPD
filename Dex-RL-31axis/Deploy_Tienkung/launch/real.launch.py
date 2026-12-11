@@ -80,7 +80,8 @@ def _bringup(context):
     subprocess.run([python, '-m', 'real_wbc.check_env', *driver_args],
                    cwd=root, env=env, check=True)
 
-    controller_args = [*driver_args, '--walk-button', argument('walk_button')]
+    controller_args = [*driver_args, '--walk-button', argument('walk_button'),
+                       '--joy-loss-mode', argument('joy_loss_mode')]
     if publish:
         controller_args.append('--publish')
     controller = ExecuteProcess(
@@ -182,6 +183,7 @@ def generate_launch_description():
                               description='Robot-specific 31-axis calibration YAML'),
         DeclareLaunchArgument('ct_scale_profile', default_value='sdk', choices=['sdk', 'legacy', 'config']),
         DeclareLaunchArgument('walk_button', default_value='b', choices=['a', 'b']),
+        DeclareLaunchArgument('joy_loss_mode', default_value='hold-last', choices=['hold-last', 'damping']),
         DeclareLaunchArgument('publish', default_value='false', choices=['false', 'true']),
         OpaqueFunction(function=_bringup),
     ])

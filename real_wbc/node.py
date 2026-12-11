@@ -187,6 +187,8 @@ def argument_parser(driver_root=None):
     parser.add_argument('--config', type=Path, help='Dex-RL real-robot configuration override')
     add_torque_scale_argument(parser)
     parser.add_argument('--walk-button', choices=('a', 'b'), default='b', help='SBUS button that enables WBC (default: b)')
+    parser.add_argument('--joy-loss-mode', choices=('hold-last', 'damping'), default='hold-last',
+                        help='Retain the last valid SBUS state and velocity (default), or send damping on timeout')
     parser.add_argument('--publish', action='store_true', help='Send commands to the real motor topics')
     return parser
 
@@ -194,6 +196,7 @@ def argument_parser(driver_root=None):
 def main(argv=None):
     parser = argument_parser()
     args = parser.parse_args(argv)
+    damp_on_joy_loss = args.joy_loss_mode == 'damping'
 
     deploy = args.dex_rl_root.resolve() / 'Deploy_Tienkung'
     config_path = args.config or deploy / 'config/dex_config_real.yaml'
@@ -261,6 +264,7 @@ def main(argv=None):
     try:
         interface.init(node, publish_commands=args.publish)
         node.get_logger().info(f'Feedback torque scale profile: {args.ct_scale_profile}')
+        node.get_logger().info(f'Joystick loss mode: {args.joy_loss_mode}')
         topics = {publisher.topic_name for publisher in node.publishers}
         missing = set(MOTOR_TOPICS) - topics if args.publish else set()
         if missing:
@@ -272,6 +276,7 @@ def main(argv=None):
         joy_time = None
         joy_stamp_ns = 0
         joy_velocity = None
+        joy_loss_reported = False
         remote_velocity = None
         remote_time = None
         walk_pressed = False
@@ -324,7 +329,7 @@ def main(argv=None):
 
         def receive_joy(message):
             nonlocal joy_time, joy_stamp_ns, joy_velocity, walk_pressed, d_pressed
-            nonlocal zero_requested, stop_requested, wbc_requested, remote_velocity
+            nonlocal zero_requested, stop_requested, wbc_requested, remote_velocity, joy_loss_reported
             clock_ns = node.get_clock().now().nanoseconds
             if not _joy_valid(message, clock_ns):
                 return
@@ -333,10 +338,13 @@ def main(argv=None):
                 return
             now = time.monotonic()
             if joy_time is not None and not joy_fresh(now):
-                latch_fault('Joy timed out')
+                remote_velocity = None
+                if damp_on_joy_loss:
+                    latch_fault('Joy timed out')
             if stamp_ns:
                 joy_stamp_ns = stamp_ns
             joy_time = now - (clock_ns - stamp_ns) / 1e9 if stamp_ns else now
+            joy_loss_reported = False
 
             d_down = message.axes[11] == 1.
             walk_down = message.axes[button_axis] == 1.
@@ -369,6 +377,7 @@ def main(argv=None):
 
         def tick():
             nonlocal started, fault, zero_requested, stop_requested, wbc_requested, remote_velocity
+            nonlocal joy_loss_reported
             now = time.monotonic()
             if shared_command_topics():
                 latch_fault('Another ROS node is publishing on the Dex-RL motor command topics')
@@ -376,9 +385,13 @@ def main(argv=None):
             if joy_time is None:
                 return
             if not joy_fresh(now):
-                latch_fault('Joy timed out')
-                send_damping()
-                return
+                if damp_on_joy_loss:
+                    latch_fault('Joy timed out')
+                    send_damping()
+                    return
+                if fault is None and not joy_loss_reported:
+                    node.get_logger().warning('Joy timed out. Retaining the last accepted SBUS state and velocity.')
+                    joy_loss_reported = True
             if started or zero_requested or commands_attempted:
                 missing_subscribers = missing_command_subscribers()
                 if missing_subscribers:

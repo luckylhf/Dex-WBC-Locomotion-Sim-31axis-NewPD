@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -101,3 +102,20 @@ class AnkleConversionTest(unittest.TestCase):
             self.ankles.control_cycle(self.feedback, lambda state: control(state)._replace(kp=np.zeros(31)))
         result = self.ankles.control_cycle(self.feedback, control)
         np.testing.assert_allclose(result.position, self.feedback.position)
+
+    def test_reference_path_consumes_valid_spt_vectors_when_status_is_false(self):
+        self.solver.read_ok = self.solver.write_ok = False
+
+        def control(state):
+            state.position[self.slots[1]] += .1
+            return JointCommand(*state, np.full(31, 20.), np.full(31, 2.))
+
+        result = self.ankles.control_cycle(self.feedback, control, check_success=False)
+        np.testing.assert_allclose(result.position[self.slots], [.23, .05, -.12, .04])
+
+        with patch.object(self.solver, 'get_s_state', return_value=(False, np.zeros(2), np.zeros(4), np.zeros(4))):
+            with self.assertRaisesRegex(ValueError, 'Serial ankle feedback'):
+                self.ankles.control_cycle(self.feedback, control, check_success=False)
+        with patch.object(self.solver, 'get_p_des', return_value=(False, np.zeros(4), np.full(4, np.nan), np.zeros(4))):
+            with self.assertRaisesRegex(ValueError, 'Parallel ankle command'):
+                self.ankles.control_cycle(self.feedback, control, check_success=False)

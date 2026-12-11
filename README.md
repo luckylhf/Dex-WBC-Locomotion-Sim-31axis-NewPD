@@ -64,7 +64,7 @@ MuJoCo 窗口打开后，机器人原地站立。速度只在收到操作指令�
 
 默认以 shadow 模式启动。按 **D** 触发反馈校验和控制计算，电机命令发布保持关闭。按部署说明确认 EtherCAT 控制权和现场反馈后，退出 shadow，再加 `--publish` 重启。真机按 **D** 回到 100K Q0。ZERO 就绪后摇杆归中，默认按 **B** 接入 WBC，约 0.30 s 过渡结束后才接受行走速度。可通过 `--walk-button a` 选择 A。正常启用时按 **C** 锁存实测姿态。WBC 就绪后可用 `/wbc/cmd_vel`，0.5 s 未更新时回到手柄速度。真机 ZERO、C 和 WBC 共用控制契约的 31 轴增益。当前版本尚待真机验收。 [环境安装与接管流程](real_wbc/REAL_ROBOT_DEPLOY.md) · [控制契约](bundle/contract.json)
 
-手柄失联默认继续使用最后一帧有效的手柄状态和摇杆速度。加 `--joy-loss-mode damping` 可选 0.30 s 超时后转故障阻尼。 [手柄失联模式](real_wbc/REAL_ROBOT_DEPLOY.md#41-手柄失联模式)
+默认 `--fault-mode reference`，按国创参考运控的方式在运行中复用最后收到的反馈和手柄状态。加 `--fault-mode damping` 可启用 NewPD 的反馈超时和故障阻尼处理。两档的 C 键均使用 NewPD 的位置保持。 [真机故障处理模式](real_wbc/REAL_ROBOT_DEPLOY.md#41-真机故障处理模式)
 
 [发布文件与标定入口](release/README.md) · [模型资产说明](bundle/robot_assets/CHANGES.md) · [第三方声明](licenses/Dex-BlinkMimic-THIRD_PARTY_NOTICES.md) · [真机部署说明](real_wbc/REAL_ROBOT_DEPLOY.md)
 

@@ -1,9 +1,10 @@
-"""Exercise the real node's SBUS and Twist callbacks without ROS or hardware."""
+"""Exercise the real node's two fault modes without ROS or hardware."""
 
 from contextlib import redirect_stdout
 from enum import Enum, auto
 import io
 from pathlib import Path
+from queue import Empty
 import sys
 from types import ModuleType, SimpleNamespace
 import unittest
@@ -28,6 +29,8 @@ class Phase(Enum):
 
 
 class FakeDriver:
+    reference_feedback = False
+
     def __init__(self, _data, _config, sim):
         from common.body_id_map import BodyServoIdMap
 
@@ -44,10 +47,11 @@ class FakeDriver:
 
 
 class FakeCycle:
-    def __init__(self, interface, _stop, _zero, _policy, states, *, publish):
+    def __init__(self, interface, _stop, _zero, _policy, states, *, publish, reference):
         self.interface = interface
         self.phase = states.STOP
         self.publish = publish
+        self.reference = reference
         self.is_damping = False
         self.feedback_error = None
         self.commands = []
@@ -87,6 +91,9 @@ class FakeRosNode:
         self.publishers = []
         self.subscriptions = {}
         self.command_count = 0
+        self.command_publishers = 1
+        self.command_subscribers = 1
+        self.context_ok = False
         self.warnings = []
 
     def get_clock(self):
@@ -96,10 +103,10 @@ class FakeRosNode:
         return SimpleNamespace(info=lambda _text: None, warning=self.warnings.append, error=self.warnings.append)
 
     def count_publishers(self, _topic):
-        return 1
+        return self.command_publishers
 
     def count_subscribers(self, _topic):
-        return 1
+        return self.command_subscribers
 
     def create_subscription(self, _type, topic, callback, _depth):
         self.subscriptions[topic] = callback
@@ -110,9 +117,9 @@ class FakeRosNode:
     def destroy_node(self):
         pass
 
-    def joy(self, *, d=0., b=0., c=0., f=0., forward=0., age=0.):
+    def joy(self, *, d=0., b=0., c=0., e=0., f=0., forward=0., age=0.):
         self.now += .01
-        axes = [0., 0., forward, 0., 0., 0., 0., f, 0., b, c, d]
+        axes = [0., 0., forward, 0., e, 0., 0., f, 0., b, c, d]
         sec, nanosec = divmod(round((self.now - age) * 1e9), 1_000_000_000)
         header = SimpleNamespace(stamp=SimpleNamespace(sec=sec, nanosec=nanosec))
         self.subscriptions['/sbus_data'](SimpleNamespace(header=header, axes=axes))
@@ -146,7 +153,7 @@ def stub_modules(ros, spin):
         'policy.zero': {},
         'policy.zero.fsm_zero': {'FSMStateZero': lambda _data: object()},
         'rclpy': {'init': lambda **_: None, 'create_node': lambda _name: ros, 'spin': spin,
-                  'ok': lambda: False, 'try_shutdown': lambda: None},
+                  'ok': lambda: ros.context_ok, 'try_shutdown': lambda: None},
         'rclpy.node': {'Node': FakeRosNode},
         'rclpy.executors': {'ExternalShutdownException': type('ExternalShutdownException', (Exception,), {})},
         'sensor_msgs': {},
@@ -180,17 +187,18 @@ class JoyLossTest(unittest.TestCase):
               patch.object(sys, 'path', list(sys.path)),
               patch.multiple(node, _check_config=lambda *_: None, _configure_states=lambda *_: None,
                              time=SimpleNamespace(monotonic=lambda: ros.now)),
-              patch.multiple(control, HardwareCycle=create_cycle, WalkingPolicy=object),
+              patch.multiple(control, HardwareCycle=create_cycle, WalkingPolicy=SimpleNamespace),
               redirect_stdout(io.StringIO())):
             node.main(['--dex-rl-root', str(DRIVER), '--ct-scale-profile', 'config', '--publish', *options])
+        return ros, cycle
 
-    def test_default_holds_sbus_after_timeout_and_clears_remote_velocity(self):
+    def test_reference_uses_arrival_order_and_holds_sbus_after_link_loss(self):
         def scenario(ros, cycle):
-            ros.tick()
-            ros.joy(d=1., age=.5)
             ros.tick()
             self.assertEqual(cycle.commands, [])
             self.assertEqual(ros.command_count, 0)
+            self.assertTrue(cycle.reference)
+            self.assertTrue(cycle.interface.reference_feedback)
 
             ros.engage_walk()
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.2, 0., 0.)))
@@ -199,7 +207,6 @@ class JoyLossTest(unittest.TestCase):
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.35, 0., 0.)))
 
             ros.now += .4
-            ros.joy(b=1., forward=1., age=.5)
             ros.tick()
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.2, 0., 0.)))
             ros.twist(.4)
@@ -207,7 +214,12 @@ class JoyLossTest(unittest.TestCase):
             ros.tick()
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.2, 0., 0.)))
 
-            ros.joy(forward=.25)
+            ros.joy(forward=.25, age=.5)
+            ros.tick()
+            self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.1, 0., 0.)))
+
+            ros.joy(e=-1.)
+            ros.twist(.35)
             ros.tick()
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.1, 0., 0.)))
 
@@ -218,10 +230,16 @@ class JoyLossTest(unittest.TestCase):
             self.assertEqual(cycle.commands[-1], (Phase.STOP, None))
             self.assertNotIn(('damping', None), cycle.commands)
 
-        self.exercise(scenario)
+        for options in ((), ('--fault-mode', 'reference')):
+            with self.subTest(options=options):
+                self.exercise(scenario, *options)
 
     def test_damping_mode_replaces_c_hold_and_requires_new_d_and_b(self):
         def scenario(ros, cycle):
+            ros.joy(d=1., age=.5)
+            ros.tick()
+            self.assertEqual(cycle.commands, [])
+            self.assertFalse(cycle.interface.reference_feedback)
             ros.engage_walk()
             ros.joy(c=1.)
             ros.tick()
@@ -242,12 +260,11 @@ class JoyLossTest(unittest.TestCase):
             ros.tick()
             self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (0., 0., 0.)))
 
-        self.exercise(scenario, '--joy-loss-mode', 'damping')
+        self.exercise(scenario, '--fault-mode', 'damping')
 
-    def test_hold_last_does_not_bypass_feedback_faults_or_f_disable(self):
+    def test_damping_on_feedback_fault_or_f_disable(self):
         def scenario(ros, cycle):
             ros.engage_walk()
-            ros.now += .4
             cycle.feedback_error = TimeoutError('IMU feedback stale')
             ros.tick()
             self.assertEqual(cycle.commands[-1], ('damping', None))
@@ -262,4 +279,57 @@ class JoyLossTest(unittest.TestCase):
             self.assertEqual(cycle.commands[-1], ('damping', None))
             self.assertTrue(any('Joystick disabled control' in message for message in ros.warnings))
 
-        self.exercise(scenario, '--joy-loss-mode', 'hold-last')
+        self.exercise(scenario, '--fault-mode', 'damping')
+
+    def test_reference_waits_for_first_feedback_and_accepts_c_with_f_disabled(self):
+        def scenario(ros, cycle):
+            cycle.feedback_error = Empty('Missing head feedback')
+            ros.joy(d=1.)
+            ros.tick()
+            self.assertEqual(cycle.commands, [])
+            ros.joy()
+            cycle.feedback_error = None
+            ros.tick()
+            self.assertEqual(cycle.commands[-1], (Phase.ZERO, None))
+
+            ros.engage_walk()
+            ros.joy(f=-1., forward=1.)
+            ros.tick()
+            self.assertEqual(cycle.commands[-1], (Phase.WALKAMP, (.2, 0., 0.)))
+            ros.joy(f=-1., c=1.)
+            ros.tick()
+            self.assertEqual(cycle.commands[-1], (Phase.STOP, None))
+
+        self.exercise(scenario)
+
+    def test_reference_control_error_escapes_without_shutdown_damping(self):
+        commands = []
+
+        def scenario(ros, cycle):
+            ros.engage_walk()
+            ros.context_ok = True
+            commands.append(cycle.commands)
+            cycle.feedback_error = ValueError('Invalid motor vector')
+            ros.tick()
+
+        with self.assertRaisesRegex(ValueError, 'Invalid motor vector'):
+            self.exercise(scenario)
+        self.assertNotIn(('damping', None), commands[0])
+
+    def test_only_damping_checks_runtime_ros_graph_or_sends_on_shutdown(self):
+        def scenario(ros, cycle):
+            ros.engage_walk()
+            count = ros.command_count
+            ros.command_publishers = 2
+            ros.tick()
+            self.assertEqual(ros.command_count, count + cycle.reference)
+            ros.command_publishers = 1
+            ros.command_subscribers = 0
+            ros.tick()
+            self.assertEqual(cycle.commands[-1][0], Phase.WALKAMP if cycle.reference else 'damping')
+            ros.context_ok = True
+
+        _, reference = self.exercise(scenario)
+        self.assertEqual(reference.commands[-1][0], Phase.WALKAMP)
+        _, damping = self.exercise(scenario, '--fault-mode', 'damping')
+        self.assertEqual(damping.commands[-2:], [('damping', None), ('damping', None)])

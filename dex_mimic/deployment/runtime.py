@@ -85,15 +85,23 @@ class Controller:
             raise ValueError('Invalid observation')
         return obs
 
-    def step(self, q, qd, quat_wxyz, angular_velocity_body):
+    def step(self, q, qd, quat_wxyz, angular_velocity_body, *, on_inference_error=None):
         if self.frame >= self.frames-1: raise StopIteration('Reference complete')
         o = self.observation(q, qd, quat_wxyz, angular_velocity_body)
         H = self.contract['history']
         self.history = np.repeat(o[None], H, axis=0) if self.history is None else np.concatenate((self.history[1:], o[None]))
-        a = self.session.run(['actions'], {'obs_history': self.history[None],
-                            'goal': self.reference['goal'][self.frame:self.frame+1]})[0][0]
-        if a.shape != self.q0.shape or not np.isfinite(a).all():
-            raise FloatingPointError('Invalid policy action')
+        try:
+            a = self.session.run(['actions'], {'obs_history': self.history[None],
+                                'goal': self.reference['goal'][self.frame:self.frame+1]})[0][0]
+            if a.shape != self.q0.shape or not np.isfinite(a).all():
+                raise FloatingPointError('Invalid policy action')
+        except Exception as error:
+            if on_inference_error is None:
+                raise
+            # The Tienkung reference retains the action buffer after inference errors.
+            # It starts at zero residual and is updated only by usable actions.
+            on_inference_error(error)
+            a = self.previous_action
         a = np.clip(a, -self.contract['action_clip'], self.contract['action_clip'])
         target = self.q0 + self.alpha * a
         if self.joint_pos_limits is not None:

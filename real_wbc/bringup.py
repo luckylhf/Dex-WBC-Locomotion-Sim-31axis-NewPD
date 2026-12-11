@@ -19,7 +19,7 @@ def main(argv=None):
 
     if args.controller_only:
         controller_args = ['--dex-rl-root', driver_root, '--walk-button', args.walk_button,
-                           '--ct-scale-profile', args.ct_scale_profile, '--joy-loss-mode', args.joy_loss_mode]
+                           '--ct-scale-profile', args.ct_scale_profile, '--fault-mode', args.fault_mode]
         if config_path:
             controller_args += ['--config', config_path]
         if args.publish:
@@ -38,7 +38,7 @@ def main(argv=None):
         'config': config_path,
         'ct_scale_profile': args.ct_scale_profile,
         'walk_button': args.walk_button,
-        'joy_loss_mode': args.joy_loss_mode,
+        'fault_mode': args.fault_mode,
         'publish': str(args.publish).lower(),
     }
     service = LaunchService()

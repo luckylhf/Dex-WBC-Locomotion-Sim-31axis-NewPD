@@ -51,7 +51,8 @@ class DexRLAnkleTransmission:
         self._solver = solver
 
     def control_cycle(
-        self, motor_feedback: JointState, joint_control: Callable[[JointState], JointCommand]
+        self, motor_feedback: JointState, joint_control: Callable[[JointState], JointCommand],
+        *, check_success: bool = True,
     ) -> JointCommand:
         """Feed serial state to joint_control and return calibrated motor commands.
 
@@ -59,6 +60,8 @@ class DexRLAnkleTransmission:
         on the motor side contain L55/L56/R65/R66 in that order. Normalize raw
         feedback and restore output motor direction and offsets in the driver.
         Positions, velocities and efforts are in rad, rad/s and Nm.
+        The Guochuang reference path consumes the returned SPT vectors without
+        checking status flags. Pass check_success=False to reproduce that behavior.
         """
         ankles = self._ankles
         solver = self._solver
@@ -69,7 +72,7 @@ class DexRLAnkleTransmission:
         solver.calcFK()
         solver.calcIK()
         ok, *state = solver.get_s_state()
-        if not ok:
+        if check_success and not ok:
             raise RuntimeError('Dex-RL ankle parallel-to-serial conversion failed')
         q_joint, qd_joint, tau_joint = _vectors(state, 4, 'Serial ankle feedback')
         serial = JointState(*(v.copy() for v in feedback))
@@ -88,7 +91,7 @@ class DexRLAnkleTransmission:
         solver.calc_joint_pos_ref()
         solver.calc_joint_tor_des()
         ok, *desired = solver.get_p_des()
-        if not ok:
+        if check_success and not ok:
             raise RuntimeError('Dex-RL ankle serial-to-parallel conversion failed')
         _, qd_des_motor, tau_des_motor = _vectors(desired, 4, 'Parallel ankle command')
         q_des_motor = (tau_des_motor - kd * (qd_des_motor - qd_motor)) / kp + q_motor

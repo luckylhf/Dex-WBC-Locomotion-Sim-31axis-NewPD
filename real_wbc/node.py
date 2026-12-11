@@ -1,6 +1,7 @@
 """Run Dex 31-axis WBC on the ROS 2 interface used by Dex-RL."""
 
 import argparse
+from inspect import signature
 import math
 from numbers import Real
 from pathlib import Path
@@ -9,6 +10,7 @@ import sys
 import time
 
 from dex_mimic.deployment.joystick import VELOCITY_LIMITS, VELOCITY_STEPS, stick_speed
+from .head_mode import HEAD_COMMAND_TOPIC, add_head_argument, check_head_position, head_indices
 from .torque_scale import add_torque_scale_argument, torque_scales
 
 MOTOR_TOPICS = ('/leg/cmd_ctrl', '/waist/cmd_ctrl', '/head/cmd_ctrl', '/arm/cmd_ctrl')
@@ -147,7 +149,7 @@ def _finite_number(value):
     return isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _configure_states(stop, zero, contract):
+def _configure_states(stop, zero, contract, fixed_head_position=None):
     import numpy as np
 
     # Reuse the driver's STOP pose latch and ZERO interpolation with NewPD gains.
@@ -172,6 +174,8 @@ def _configure_states(stop, zero, contract):
     default_q = np.array(contract['default_q'], dtype=float)
     if default_q.shape != (count,) or not np.isfinite(default_q).all():
         raise ValueError('Invalid NewPD ZERO pose')
+    if fixed_head_position is not None:
+        default_q[head_indices(contract)] = fixed_head_position
     stop.kp_pos_ = kp.copy()
     stop.kd_pos_ = kd.copy()
     zero.zero_positions_ = default_q
@@ -186,6 +190,7 @@ def argument_parser(driver_root=None):
                         type=Path, help='Dex-RL checkout containing Deploy_Tienkung')
     parser.add_argument('--config', type=Path, help='Dex-RL real-robot configuration override')
     add_torque_scale_argument(parser)
+    add_head_argument(parser)
     parser.add_argument('--walk-button', choices=('a', 'b'), default='b', help='SBUS button that enables WBC (default: b)')
     parser.add_argument('--publish', action='store_true', help='Send commands to the real motor topics')
     return parser
@@ -194,6 +199,8 @@ def argument_parser(driver_root=None):
 def main(argv=None):
     parser = argument_parser()
     args = parser.parse_args(argv)
+    if args.publish and args.disable_head is not None and args.config is None:
+        parser.error('Set --config to the robot-specific 31-axis calibration before publishing with --disable-head')
 
     deploy = args.dex_rl_root.resolve() / 'Deploy_Tienkung'
     config_path = args.config or deploy / 'config/dex_config_real.yaml'
@@ -205,6 +212,7 @@ def main(argv=None):
     try:
         _check_config(config, contract)
         scales = torque_scales(args.ct_scale_profile, contract['joint_names'])
+        fixed_head_position = check_head_position(args.disable_head, contract)
     except ValueError as error:
         parser.error(str(error))
     sys.path.insert(1, str(deploy))
@@ -223,7 +231,13 @@ def main(argv=None):
 
     from .control import HardwareCycle, WalkingPolicy
 
-    policy = WalkingPolicy()
+    driver_options = {}
+    if fixed_head_position is not None:
+        if 'fixed_head_position' not in signature(RobotInterfaceImpl).parameters:
+            parser.error('The selected driver does not support --disable-head. Use the bundled Dex-RL-31axis.')
+        driver_options['fixed_head_position'] = fixed_head_position
+
+    policy = WalkingPolicy(fixed_head_position=fixed_head_position)
     count = len(contract['joint_names'])
     data = RobotData(count, count + 6)
     data.config_file_ = str(config_path)
@@ -240,17 +254,19 @@ def main(argv=None):
             if shared_command_topics():
                 raise RuntimeError('Another ROS node is publishing on the Dex-RL motor command topics')
             if not loop.is_damping:
+                if outside_head_writer():
+                    raise RuntimeError('Another ROS node is publishing head motor commands in isolation mode')
                 missing_subscribers = missing_command_subscribers()
                 if missing_subscribers:
                     raise RuntimeError(f'Missing motor command subscribers: {missing_subscribers}')
             commands_attempted = True
             super().publish_motor_commands(flag)
 
-    interface = WBCMotorInterface(data, str(config_path), sim=False)
+    interface = WBCMotorInterface(data, str(config_path), sim=False, **driver_options)
     _check_layout(contract['joint_names'], interface.id_map)
     stop = FSMStateStop(data)
     zero = FSMStateZero(data)
-    _configure_states(stop, zero, contract)
+    _configure_states(stop, zero, contract, fixed_head_position)
     joystick = JoystickHumanoid(str(config_path), walk_button=args.walk_button)
     joystick.init()
     flag = joystick.get_joy_flag()
@@ -261,13 +277,20 @@ def main(argv=None):
     try:
         interface.init(node, publish_commands=args.publish)
         node.get_logger().info(f'Feedback torque scale profile: {args.ct_scale_profile}')
+        command_topics = set(MOTOR_TOPICS)
+        if fixed_head_position is not None:
+            command_topics.remove(HEAD_COMMAND_TOPIC)
+            node.get_logger().warning(f'Head motor I/O skipped. Using fixed joint angles {fixed_head_position} rad.')
         topics = {publisher.topic_name for publisher in node.publishers}
-        missing = set(MOTOR_TOPICS) - topics if args.publish else set()
+        missing = command_topics - topics if args.publish else set()
         if missing:
-            raise RuntimeError(f'31-axis driver is missing motor publishers: {sorted(missing)}')
+            raise RuntimeError(f'Dex-RL driver is missing motor publishers: {sorted(missing)}')
+        if fixed_head_position is not None and HEAD_COMMAND_TOPIC in topics:
+            raise RuntimeError('Head isolation must not register a head motor command publisher')
         if not args.publish and topics.intersection(MOTOR_TOPICS):
             raise RuntimeError('Shadow mode must not register motor command publishers')
-        loop = HardwareCycle(interface, stop, zero, policy, FSMStateName, publish=args.publish)
+        loop = HardwareCycle(interface, stop, zero, policy, FSMStateName,
+                             publish=args.publish, fixed_head_position=fixed_head_position)
         button_axis = 8 if args.walk_button == 'a' else 9
         joy_time = None
         joy_stamp_ns = 0
@@ -285,12 +308,15 @@ def main(argv=None):
         start = time.monotonic()
 
         def shared_command_topics():
-            return args.publish and any(node.count_publishers(topic) > 1 for topic in MOTOR_TOPICS)
+            return args.publish and any(node.count_publishers(topic) > 1 for topic in command_topics)
+
+        def outside_head_writer():
+            return args.publish and fixed_head_position is not None and node.count_publishers(HEAD_COMMAND_TOPIC) > 0
 
         def missing_command_subscribers():
             if not args.publish:
                 return []
-            return [topic for topic in MOTOR_TOPICS if node.count_subscribers(topic) == 0]
+            return [topic for topic in sorted(command_topics) if node.count_subscribers(topic) == 0]
 
         def latch_fault(reason):
             nonlocal fault, zero_requested, stop_requested, wbc_requested, remote_velocity
@@ -372,6 +398,10 @@ def main(argv=None):
             now = time.monotonic()
             if shared_command_topics():
                 latch_fault('Another ROS node is publishing on the Dex-RL motor command topics')
+                return
+            if outside_head_writer():
+                latch_fault('Another ROS node is publishing head motor commands in isolation mode')
+                send_damping()
                 return
             if joy_time is None:
                 return

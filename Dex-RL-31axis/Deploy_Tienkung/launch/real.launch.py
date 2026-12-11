@@ -55,12 +55,15 @@ def _bringup(context):
     config = argument('config')
     profile = argument('ct_scale_profile')
     publish = argument('publish') == 'true'
+    fixed_head_position = argument('disable_head').split()
     if publish and not config:
         raise RuntimeError('Set config to the robot-specific 31-axis calibration before enabling publication.')
     python = argument('real_python')
     driver_args = ['--dex-rl-root', driver, '--ct-scale-profile', profile]
     if config:
         driver_args += ['--config', config]
+    if fixed_head_position:
+        driver_args += ['--disable-head', *fixed_head_position]
 
     env = {
         **os.environ,
@@ -87,10 +90,10 @@ def _bringup(context):
         cmd=[python, '-m', 'real_wbc.node', *controller_args],
         cwd=str(root), env=env, output='screen', on_exit=_controller_exited,
     )
-    return _start_when_ready(vendor_launches, controller, publish)
+    return _start_when_ready(vendor_launches, controller, publish, head_isolated=bool(fixed_head_position))
 
 
-def _start_when_ready(vendor_launches, controller, publish):
+def _start_when_ready(vendor_launches, controller, publish, *, head_isolated=False):
     import rclpy
     from bodyctrl_msgs.msg import Imu, MotorStatusMsg
     from rclpy.context import Context
@@ -105,6 +108,9 @@ def _start_when_ready(vendor_launches, controller, publish):
     executor.add_node(probe)
     received = {}
     deadline = None
+    status_topics = tuple(topic for topic in STATUS_TOPICS if not (head_isolated and topic == '/head/status'))
+    feedback_topics = (*status_topics, '/imu/status', '/sbus_data')
+    active_commands = tuple(topic for topic in COMMAND_TOPICS if not (head_isolated and topic == '/head/cmd_ctrl'))
     # An abstract socket reserves this host's NewPD bringup without leaving a lock file.
     reservation = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 
@@ -122,9 +128,9 @@ def _start_when_ready(vendor_launches, controller, publish):
         received[topic] = time.monotonic()
 
     def wait_for_feedback(_context):
-        for _ in FEEDBACK_TOPICS:
+        for _ in feedback_topics:
             executor.spin_once(timeout_sec=0)
-        counts = {topic: probe.count_publishers(topic) for topic in FEEDBACK_TOPICS}
+        counts = {topic: probe.count_publishers(topic) for topic in feedback_topics}
         conflict = [topic for topic, count in counts.items() if count > 1]
         conflict += [topic for topic in COMMAND_TOPICS if probe.count_publishers(topic)]
         if conflict:
@@ -133,7 +139,7 @@ def _start_when_ready(vendor_launches, controller, publish):
         missing = [topic for topic, count in counts.items()
                    if not count or now - received.get(topic, -float('inf')) > (.3 if topic == '/sbus_data' else .5)]
         if publish:
-            missing += [topic for topic in COMMAND_TOPICS if not probe.count_subscribers(topic)]
+            missing += [topic for topic in active_commands if not probe.count_subscribers(topic)]
         if not missing:
             close_probe()
             return [LogInfo(msg='XOS feedback received. Starting NewPD 31-axis controller.'), controller]
@@ -151,7 +157,7 @@ def _start_when_ready(vendor_launches, controller, publish):
                 or any(probe.count_subscribers(topic) for topic in COMMAND_TOPICS)):
             raise RuntimeError('XOS nodes are already running. Use ./run_real.sh --controller-only.')
 
-        for topic in STATUS_TOPICS:
+        for topic in status_topics:
             probe.create_subscription(MotorStatusMsg, topic, partial(record, topic), 10)
         probe.create_subscription(Imu, '/imu/status', partial(record, '/imu/status'), 10)
         probe.create_subscription(Joy, '/sbus_data', partial(record, '/sbus_data'), 1)
@@ -183,5 +189,6 @@ def generate_launch_description():
         DeclareLaunchArgument('ct_scale_profile', default_value='sdk', choices=['sdk', 'legacy', 'config']),
         DeclareLaunchArgument('walk_button', default_value='b', choices=['a', 'b']),
         DeclareLaunchArgument('publish', default_value='false', choices=['false', 'true']),
+        DeclareLaunchArgument('disable_head', default_value='', description='Fixed head yaw and pitch in radians'),
         OpaqueFunction(function=_bringup),
     ])

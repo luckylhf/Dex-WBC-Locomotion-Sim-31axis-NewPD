@@ -1,5 +1,6 @@
 """Start the NewPD hardware launch or use already-running XOS nodes."""
 
+from decimal import Decimal
 import os
 from pathlib import Path
 import sys
@@ -16,12 +17,15 @@ def main(argv=None):
     config = args.config or os.environ.get('ROBOT_CONFIG')
     driver_root = str(args.dex_rl_root.resolve())
     config_path = str(Path(config).resolve()) if config else ''
+    head_angles = [format(Decimal(str(angle)), 'f') for angle in (args.disable_head or ())]
 
     if args.controller_only:
         controller_args = ['--dex-rl-root', driver_root, '--walk-button', args.walk_button,
                            '--ct-scale-profile', args.ct_scale_profile]
         if config_path:
             controller_args += ['--config', config_path]
+        if head_angles:
+            controller_args += ['--disable-head', *head_angles]
         if args.publish:
             controller_args.append('--publish')
         return run_controller(controller_args)
@@ -39,6 +43,7 @@ def main(argv=None):
         'ct_scale_profile': args.ct_scale_profile,
         'walk_button': args.walk_button,
         'publish': str(args.publish).lower(),
+        'disable_head': ' '.join(head_angles),
     }
     service = LaunchService()
     service.include_launch_description(LaunchDescription([

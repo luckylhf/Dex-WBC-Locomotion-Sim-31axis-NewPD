@@ -10,6 +10,7 @@ import numpy as np
 from dex_mimic.deployment.runtime import Controller
 from gait import bundle, contract
 from real_wbc.control import HANDOFF_TICKS, PREVIEW_TRIM_FRAME, ZERO, HardwareCycle, WalkingPolicy
+from real_wbc.head_mode import check_head_position, head_indices
 from real_wbc.node import (
     _AnkleConversionGuard, _check_config, _check_layout, _configure_states, _joy_valid, _twist_velocity, _walk_velocity,
 )
@@ -435,6 +436,47 @@ class HardwareIntegrationTest(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, 'head'):
             loop.step(flag, .01)
         self.assertEqual(io.sent, [])
+
+    def test_fixed_head_mode_can_transition_from_zero_to_wbc(self):
+        fixed = check_head_position((.12, -.18), contract)
+        indices = head_indices(contract)
+        io = FakeDexRL()
+        data = io.robot_data_
+        data.q_a_[6 + np.array(indices)] = fixed
+        update_feedback = io.update_sensor_states
+
+        def update_without_head():
+            update_feedback()
+            io.last_received.pop('head')
+
+        io.update_sensor_states = update_without_head
+        policy = WalkingPolicy(fixed_head_position=fixed)
+        zero = SimpleNamespace(on_enter=lambda: None, on_exit=lambda: None,
+                               run=lambda flag: np.copyto(data.q_d_, data.q_a_),
+                               q_factor_=1., interp_max_=1.)
+        loop = HardwareCycle(io, HoldingStop(data), zero, policy, Mode, fixed_head_position=fixed)
+        flag = SimpleNamespace(fsm_state_command='gotoZERO', enable=True)
+        for tick in range(25):
+            loop.step(flag, tick * .01)
+        flag.fsm_state_command = 'gotoWALKAMP'
+        loop.step(flag, .25, wbc_requested=True)
+        self.assertEqual(loop.phase, Mode.WALKAMP)
+        np.testing.assert_allclose(loop.target[indices], fixed)
+        count = len(contract['joint_names'])
+        goal = policy.controller.reference['goal'][0].reshape(contract['goal_frames'], -1)
+        np.testing.assert_allclose(goal[:, -2 * count:-count][:, indices],
+                                   np.tile(fixed, (len(goal), 1)))
+        np.testing.assert_array_equal(goal[:, -count:][:, indices], 0.)
+        np.testing.assert_allclose(
+            policy.controller.previous_action[indices],
+            np.subtract(fixed, policy.controller.q0[indices]) / policy.controller.alpha[indices],
+        )
+        self.assertEqual(io.sent, [])
+
+    def test_fixed_head_angles_must_be_finite_and_within_policy_limits(self):
+        for angles in ((np.nan, 0.), (0., np.inf), (2., 0.), (0., .5), (0.,)):
+            with self.subTest(angles=angles), self.assertRaises(ValueError):
+                check_head_position(angles, contract)
 
     def test_hardware_serial_targets_agree_with_native_100k(self):
         # Drive independent native and hardware reference planners with the

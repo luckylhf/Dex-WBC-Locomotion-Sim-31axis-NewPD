@@ -111,6 +111,18 @@ PYTHONNOUSERSITE=1 "$DEX_WBC_REAL_PYTHON" -m real_wbc.check_env \
 
 `--config` 指定现场 YAML 时，默认仍用 `sdk` 换算。启动日志会打印所选档位。SDK 的电流口径及反馈力矩精度待真机确认。 [两套系数与 CAN ID](torque_scale.py)
 
+### 3.1 头部固定时测试其余 29 轴
+
+`--disable-head YAW_RAD PITCH_RAD` 跳过头部电机收发。两个值依次是头部偏航、俯仰在**关节坐标系**中的实际固定角度，单位为 rad。下例适用于两轴固定在标定零位的情况。
+
+```bash
+./run_real.sh --disable-head 0.0 0.0 --config "$ROBOT_CONFIG"
+```
+
+该参数只控制 NewPD 的收发。带电测试前，在硬件侧确认头部已独立禁能、可靠固定，并确认启动 XOS 后头部仍保持禁能。上述命令默认运行 shadow。核对影子测试后，现场可显式加 `--publish` 并使用本机 31 轴标定。已经启动厂商节点时，可同时加 `--controller-only`。
+
+启用时 NewPD 等待腿、腰、臂、IMU 和手柄反馈，并在 ZERO、STOP、WBC 和故障阻尼时只向腿、腰、臂发送命令。发现另一个头部命令发布者时终止正常控制。策略仍使用 31 维，在模型中将头部位置、目标和上一拍动作对应到固定姿态，速度取零。结果记录为固定头部条件下的手臂、腿脚专项测试。
+
 ## 4. 接管与操作顺序
 
 带 `--publish` 接管后，先按 D 回到 100K Q0。ZERO 就绪后松开 D，摇杆归中，默认按 B 接入 WBC。需要兼容原 A 键的现场，在 `run_real.sh` 参数里加 `--walk-button a`。

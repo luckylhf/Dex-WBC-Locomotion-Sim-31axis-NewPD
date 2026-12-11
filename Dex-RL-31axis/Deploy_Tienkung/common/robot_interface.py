@@ -70,7 +70,7 @@ class RobotInterface(ABC):
 class RobotInterfaceImpl(RobotInterface):
     """机器人接口具体实现"""
 
-    def __init__(self, robot_data: RobotData, config_path: str = '', sim=None):
+    def __init__(self, robot_data: RobotData, config_path: str = '', sim=None, *, fixed_head_position=None):
         super().__init__(robot_data)
         self.initialized = False
         self.node = None
@@ -86,14 +86,23 @@ class RobotInterfaceImpl(RobotInterface):
         # ID映射
         self.id_map = BodyServoIdMap()
         self.id_map.body_can_id_map_init()
+        self._fixed_head_position = None
+        if fixed_head_position is not None:
+            self._fixed_head_position = np.array(fixed_head_position, dtype=float)
+            if (self._fixed_head_position.shape != (2,)
+                    or not np.isfinite(self._fixed_head_position).all()):
+                raise ValueError('Expected two finite fixed head joint angles')
 
         self._motor_ids_by_group = {}
         start = 0
         for group in ('leg', 'waist', 'head', 'arm'):
             count = getattr(self.id_map, f'{group}_motor_nums')
-            self._motor_ids_by_group[group] = {
-                self.id_map.get_id_by_index(i) for i in range(start, start + count)
-            }
+            if group == 'head' and self._fixed_head_position is not None:
+                self._head_slice = slice(start, start + count)
+            else:
+                self._motor_ids_by_group[group] = {
+                    self.id_map.get_id_by_index(i) for i in range(start, start + count)
+                }
             start += count
 
 
@@ -275,8 +284,9 @@ class RobotInterfaceImpl(RobotInterface):
                 CmdMotorCtrl, '/arm/cmd_ctrl', qos_profile)
             self.pub_waist_motor_cmd = self.node.create_publisher(
                 CmdMotorCtrl, '/waist/cmd_ctrl', qos_profile)
-            self.pub_head_motor_cmd = self.node.create_publisher(
-                CmdMotorCtrl, '/head/cmd_ctrl', qos_profile)
+            if self._fixed_head_position is None:
+                self.pub_head_motor_cmd = self.node.create_publisher(
+                    CmdMotorCtrl, '/head/cmd_ctrl', qos_profile)
 
         # 订阅者
         self.sub_leg_state = self.node.create_subscription(
@@ -288,9 +298,10 @@ class RobotInterfaceImpl(RobotInterface):
         self.sub_waist_state = self.node.create_subscription(
             MotorStatusMsg, '/waist/status', self._waist_motor_status_callback,
             qos_profile)
-        self.sub_head_state = self.node.create_subscription(
-            MotorStatusMsg, '/head/status', self._head_motor_status_callback,
-            qos_profile)
+        if self._fixed_head_position is None:
+            self.sub_head_state = self.node.create_subscription(
+                MotorStatusMsg, '/head/status', self._head_motor_status_callback,
+                qos_profile)
 
         #（非电机相关）
         self.sub_imu_xsens = self.node.create_subscription(
@@ -332,6 +343,9 @@ class RobotInterfaceImpl(RobotInterface):
 
     def update_robot_state(self):
         rows = np.empty((self.id_map.whole_motor_nums, 4))
+        if self._fixed_head_position is not None:
+            # Fixed model coordinates are assigned after motor calibration.
+            rows[self._head_slice] = 0.
         received = {}
         for group, expected_ids in self._motor_ids_by_group.items():
             msg, received[group] = self._latest(group)
@@ -360,6 +374,9 @@ class RobotInterfaceImpl(RobotInterface):
         position += turns * 2.0 * math.pi
         velocity = rows[:, 1] * self.motor_dir
         torque = rows[:, 2] * self.ct_scale * self.motor_dir
+        if self._fixed_head_position is not None:
+            position[self._head_slice] = self._fixed_head_position
+            turns[self._head_slice] = 0.
         if not np.isfinite([position, velocity, torque]).all():
             raise ValueError('Non-finite calibrated motor feedback')
         if self._motor_feedback_received:
@@ -506,7 +523,7 @@ class RobotInterfaceImpl(RobotInterface):
             self.pub_waist_motor_cmd.publish(waist_msg)
 
         # 头部控制命令
-        if current_state in self.head_control_status:
+        if self.pub_head_motor_cmd is not None and current_state in self.head_control_status:
             head_msg = CmdMotorCtrl()
             head_msg.header.stamp = self.node.get_clock().now().to_msg()
             for i in range(self.id_map.head_motor_nums):

@@ -272,13 +272,16 @@ class OmniPreview(Preview):
             self.joints.append(q.astype(np.float32))
             self.angles.append(rotation)
 
-    def goal(self,frame):
+    def goal(self,frame, *, fixed_joints=None):
         end=frame+LOOKAHEAD+1
         self.fill(end)
         yaw=np.asarray(self.angles[frame:end+1])
         rotations=yaw_rot(yaw)
         p=np.asarray(self.positions[frame:end+1])-self.offset
         q=np.asarray(self.joints[frame:end+1])
+        if fixed_joints is not None:
+            indices, position = fixed_joints
+            q[:, indices] = position
         velocity=(p[2:]-p[:-2])*(.5/dt)
         velocity=np.einsum('ni,nij->nj',velocity,rotations[1:-1])
         angular=np.zeros_like(velocity)

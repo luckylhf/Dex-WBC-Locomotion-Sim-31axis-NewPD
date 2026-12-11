@@ -14,6 +14,7 @@ from gait import contract
 from tools.compile_model import ensure_model
 from realtime.omni_preview import ZERO, OmniPreview, yaw_rot
 from realtime.sim import CALIBRATION, initial_controller
+from .head_mode import head_indices
 
 
 HANDOFF_TICKS = 30  # 0.3 s at 100 Hz, with both endpoints included.
@@ -28,7 +29,7 @@ FEEDBACK_GROUPS = ('leg', 'waist', 'head', 'arm', 'imu')
 class WalkingPolicy:
     """50 Hz footstep references and frozen Dex 31-axis inference."""
 
-    def __init__(self):
+    def __init__(self, *, fixed_head_position=None):
         root = Path(__file__).resolve().parents[1]
         ensure_model()
         if mujoco.__version__ != contract['mujoco_version']:
@@ -42,6 +43,12 @@ class WalkingPolicy:
             raise ValueError('This hardware entry requires a proprioceptive WBC policy')
         self.kp = np.array(contract['kp'], dtype=float)
         self.kd = np.array(contract['kd'], dtype=float)
+        self.fixed_head_joints = None
+        if fixed_head_position is not None:
+            indices = head_indices(contract)
+            self.fixed_head_joints = (indices, fixed_head_position)
+            fixed_offset = np.asarray(fixed_head_position) - self.controller.q0[indices]
+            self.fixed_head_action = fixed_offset / self.controller.alpha[indices]
 
     def enter(self, quaternion):
         rotation = quat_to_mat(quaternion)
@@ -49,6 +56,9 @@ class WalkingPolicy:
         self.preview = OmniPreview(self.calibration, self.options, model=self.preview.ik.model)
         self.frame = 0
         self.controller.reset()
+        if self.fixed_head_joints is not None:
+            indices, _ = self.fixed_head_joints
+            self.controller.previous_action[indices] = self.fixed_head_action
 
     def step(self, state, quaternion, gyro, walk_command):
         preview = self.preview
@@ -59,9 +69,13 @@ class WalkingPolicy:
         ctl = self.controller
         # The planner owns the clock. Inference reuses one writable reference slot.
         ctl.frame = 0
-        ctl.reference['goal'][0] = preview.goal(frame)
+        ctl.reference['goal'][0] = preview.goal(frame, fixed_joints=self.fixed_head_joints)
         ctl.reference['root_R'][0] = yaw_rot(self.heading + preview.angles[frame])
         target = ctl.step(state.position, state.velocity, quaternion, gyro)
+        if self.fixed_head_joints is not None:
+            indices, position = self.fixed_head_joints
+            target[indices] = position
+            ctl.previous_action[indices] = self.fixed_head_action
         self.frame = frame + 1
         return target  # The 100K controller applies its joint limits and records the clipped action.
 
@@ -69,7 +83,7 @@ class WalkingPolicy:
 class HardwareCycle:
     """100 Hz Dex-RL motor cycle. Only alternate ticks update the WBC target."""
 
-    def __init__(self, interface, stop, zero, policy, states, *, publish=False):
+    def __init__(self, interface, stop, zero, policy, states, *, publish=False, fixed_head_position=None):
         if not interface.initialized or interface.sim is not False or interface.fun_s2p is None:
             raise ValueError('HardwareCycle requires an initialized Dex-RL real interface and ankle solver')
         self.interface = interface
@@ -87,6 +101,12 @@ class HardwareCycle:
         self.transmission = DexRLAnkleTransmission(contract['joint_names'], solver=interface.fun_s2p)
         self.zeros = np.zeros(len(contract['joint_names']))
         self.tail = slice(interface.floating_base_dof, None)
+        self.feedback_groups = FEEDBACK_GROUPS
+        self.active_joints = slice(None)
+        if fixed_head_position is not None:
+            self.feedback_groups = tuple(group for group in FEEDBACK_GROUPS if group != 'head')
+            self.active_joints = np.ones(len(contract['joint_names']), dtype=bool)
+            self.active_joints[head_indices(contract)] = False
 
     @property
     def walk_ready(self):
@@ -100,7 +120,8 @@ class HardwareCycle:
         io, data, tail = self.interface, self.data, self.tail
         io.update_sensor_states()
         io.update_robot_state()
-        if time.monotonic() - io.last_received.get('head', -np.inf) > io.feedback_timeout:
+        if ('head' in self.feedback_groups
+                and time.monotonic() - io.last_received.get('head', -np.inf) > io.feedback_timeout):
             raise TimeoutError('31-axis head motor feedback missing or stale')
         data.time_now_ = time_passed
         feedback = JointState(*(values[tail].copy() for values in (data.q_a_, data.q_dot_a_, data.tau_a_)))
@@ -128,13 +149,14 @@ class HardwareCycle:
     def _feedback_fresh_for_zero(self):
         now = time.monotonic()
         return all(now - self.interface.last_received.get(group, -np.inf) <= ZERO_FEEDBACK_MAX_AGE
-                   for group in FEEDBACK_GROUPS)
+                   for group in self.feedback_groups)
 
     def _zero_ready(self, state):
         last = self._last_serial_command
+        active = self.active_joints
         if (not self._feedback_fresh_for_zero() or last is None or self.zero.q_factor_ < self.zero.interp_max_
-                or np.max(np.abs(last.position - state.position)) > ZERO_POSITION_TOLERANCE
-                or np.max(np.abs(state.velocity)) > ZERO_VELOCITY_TOLERANCE):
+                or np.max(np.abs(last.position[active] - state.position[active])) > ZERO_POSITION_TOLERANCE
+                or np.max(np.abs(state.velocity[active])) > ZERO_VELOCITY_TOLERANCE):
             self._zero_stable_since = None
             return False
         elapsed = self.data.time_now_

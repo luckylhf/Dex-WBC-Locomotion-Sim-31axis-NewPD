@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checks": {
+    "completed": true,
+    "zero_physics_resets": true,
+    "speed_segments_complete": true,
+    "stop_window_complete": true,
+    "alternating_landings": true,
+    "cadence": true,
+    "no_foot_crossing": true,
+    "no_foot_rub": true,
+    "no_nonfoot_ground_contact": true,
+    "speed_tracking": true,
+    "ankle_alignment": true,
+    "park_drift": true
+  },
+  "limits": {
+    "speed_mps": 0.025,
+    "cadence_hz": [
+      1.9,
+      2.1
+    ],
+    "park_drift_m": 0.025,
+    "park_ankle_gap_m": 0.025
+  },
+  "failures": [],
+  "speed_segments_passed": 6,
+  "speed_segments_total": 6,
+  "max_speed_error_mps": 0.0024589967680670177,
+  "settled_root_drift_m": 0.011949036999814136,
+  "final_ankle_gap_m": 0.013655518326913406
+}

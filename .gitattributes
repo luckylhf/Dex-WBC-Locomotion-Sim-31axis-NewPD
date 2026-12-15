@@ -1,0 +1,2 @@
+bundle/model.mjb filter=lfs diff=lfs merge=lfs -text
+packages/model-100000.mjb.zst filter=lfs diff=lfs merge=lfs -text

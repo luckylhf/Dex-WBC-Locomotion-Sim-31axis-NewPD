@@ -1,0 +1,150 @@
+{
+  "passed": true,
+  "contact_passed": true,
+  "stand": {
+    "passed": true,
+    "drift_m": 0.006154137596501795,
+    "peak_chest_deg": 3.6109074291813474,
+    "minimum_foot_load_bw": 0.4135307419635812
+  },
+  "limits": {
+    "speed_mps": 0.025,
+    "yaw_radps": 0.035,
+    "cadence_hz": [
+      1.9,
+      2.1
+    ],
+    "park_xy_m": 0.025,
+    "park_yaw_deg": 0.5,
+    "park_ankle_gap_m": 0.025,
+    "parking_min_foot_load_bw": 0.1
+  },
+  "trials": [
+    {
+      "label": "Forward",
+      "primary_command": 0.4,
+      "primary_actual": 0.39720215340545734,
+      "cadence_hz": 1.990049751243781,
+      "park": {
+        "window_start_s": 12.84,
+        "window_end_s": 15.0,
+        "xy_net_drift_m": 0.016523199425682585,
+        "mean_speed_mps": 0.007878552681387936,
+        "yaw_drift_deg": -0.18164297514206068,
+        "final_ankle_gap_m": 3.198937750852651e-05,
+        "final_load_bw": [
+          0.5992534825573834,
+          0.39930407333878565
+        ],
+        "gather_foot": "R"
+      },
+      "max_swing_inward_m": 0.016075578521473018,
+      "failures": []
+    },
+    {
+      "label": "Backward",
+      "primary_command": -0.3,
+      "primary_actual": -0.3042547276809774,
+      "cadence_hz": 2.083333333333333,
+      "park": {
+        "window_start_s": 24.88,
+        "window_end_s": 27.0,
+        "xy_net_drift_m": 0.004441396775102895,
+        "mean_speed_mps": 0.002119172803537802,
+        "yaw_drift_deg": -0.0912126467626691,
+        "final_ankle_gap_m": 0.018829150358838666,
+        "final_load_bw": [
+          0.5787490696027328,
+          0.421146473663432
+        ],
+        "gather_foot": "R"
+      },
+      "max_swing_inward_m": 0.018552438839633506,
+      "failures": []
+    },
+    {
+      "label": "Left",
+      "primary_command": 0.3,
+      "primary_actual": 0.2822637379054132,
+      "cadence_hz": 2.0000000000000018,
+      "park": {
+        "window_start_s": 36.82,
+        "window_end_s": 39.0,
+        "xy_net_drift_m": 0.004760704227770293,
+        "mean_speed_mps": 0.0023020489607682394,
+        "yaw_drift_deg": -0.07474988363550361,
+        "final_ankle_gap_m": 0.015172225710292538,
+        "final_load_bw": [
+          0.5906450889738435,
+          0.40933422397081676
+        ],
+        "gather_foot": "R"
+      },
+      "max_swing_inward_m": 0.0009924836670307132,
+      "failures": []
+    },
+    {
+      "label": "Right",
+      "primary_command": -0.3,
+      "primary_actual": -0.27584501965039904,
+      "cadence_hz": 2.0,
+      "park": {
+        "window_start_s": 48.84,
+        "window_end_s": 51.0,
+        "xy_net_drift_m": 0.008813380295011535,
+        "mean_speed_mps": 0.0042774129074937845,
+        "yaw_drift_deg": -0.015154893521709104,
+        "final_ankle_gap_m": 0.011027424023997943,
+        "final_load_bw": [
+          0.5974515452117988,
+          0.4039905248152624
+        ],
+        "gather_foot": "L"
+      },
+      "max_swing_inward_m": 0.0018281665918435293,
+      "failures": []
+    },
+    {
+      "label": "Turn left",
+      "primary_command": 0.45,
+      "primary_actual": 0.45072375730227104,
+      "cadence_hz": 2.0,
+      "park": {
+        "window_start_s": 60.84,
+        "window_end_s": 63.0,
+        "xy_net_drift_m": 0.005720427518638766,
+        "mean_speed_mps": 0.002876439412649682,
+        "yaw_drift_deg": -0.151947151617759,
+        "final_ankle_gap_m": 0.013345917351128991,
+        "final_load_bw": [
+          0.5899989721950337,
+          0.411524402795264
+        ],
+        "gather_foot": "R"
+      },
+      "max_swing_inward_m": 0.004272719190985428,
+      "failures": []
+    },
+    {
+      "label": "Turn right",
+      "primary_command": -0.45,
+      "primary_actual": -0.45099862734706353,
+      "cadence_hz": 2.0,
+      "park": {
+        "window_start_s": 72.84,
+        "window_end_s": 75.0,
+        "xy_net_drift_m": 0.008939869875660224,
+        "mean_speed_mps": 0.004317636225739811,
+        "yaw_drift_deg": 0.010706116870166232,
+        "final_ankle_gap_m": 0.014689451901692512,
+        "final_load_bw": [
+          0.598502943067531,
+          0.4014873545440221
+        ],
+        "gather_foot": "L"
+      },
+      "max_swing_inward_m": 0.014766313029267002,
+      "failures": []
+    }
+  ]
+}

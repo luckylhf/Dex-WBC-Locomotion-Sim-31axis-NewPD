@@ -113,14 +113,22 @@ class StandingReference(unittest.TestCase):
                 self.assertLess(np.ptp(p.walk_feet[:, 1]), self.width)
                 for planner in (p, ref):
                     planner.command(0, cmd)
-                    planner.command(160, ZERO)
+                shift0, shift1 = [next(b for b in plan.blocks if b.kind == 'shift')
+                                  for plan in (ref, p)]
+                self.assertEqual(shift1.end - shift1.start, round(self.stand['first_hold_s'] / dt))
+                self.assertEqual(shift0.end - shift0.start, round(ref.recipe(cmd).first_hold / dt))
+                # Align the braking request with the same stride in both previews.
+                delta = shift1.end - shift0.end
+                self.assertGreater(delta, 0)
+                ref.command(160, ZERO)
+                p.command(160 + delta, ZERO)
                 old, new = [[b for b in plan.blocks if b.kind in ('walk', 'brake')]
                             for plan in (ref, p)]
                 self.assertEqual(len(old), len(new))
                 self.assertGreater(len(new), 3)
                 self.assertEqual([b.kind for b in new[-2:]], ['brake', 'brake'])
                 for i, (a, b) in enumerate(zip(old, new)):
-                    self.assertEqual((a.start, a.end, a.side, a.kind), (b.start, b.end, b.side, b.kind))
+                    self.assertEqual((a.start + delta, a.end + delta, a.side, a.kind), (b.start, b.end, b.side, b.kind))
                     # The other foot retains the full Q0 width until its first step.
                     np.testing.assert_allclose(b.feet[b.side], a.feet[a.side], atol=1e-10)
                     np.testing.assert_allclose(b.cop, a.cop, atol=1e-10)
@@ -135,7 +143,7 @@ class StandingReference(unittest.TestCase):
                 trim = self.stand['gather_trim_r' if stop.side else 'gather_trim_l']
                 self.assertAlmostEqual(separation[0]-nominal, trim, places=8)
                 self.assertAlmostEqual(stop.swing_end, before.swing_end)
-                self.assertEqual(stop.end - before.end, round(self.stand['transfer_extra_s'] / dt))
+                self.assertEqual(stop.end - before.end - delta, round(self.stand['transfer_extra_s'] / dt))
                 if cmd[2]:
                     self.assertGreater(stop.yaw * np.sign(cmd[2]), .1)
                 self.assert_stand(p.phase(stop.end))
@@ -156,15 +164,21 @@ class StandingReference(unittest.TestCase):
             last = stop.end + round(self.stand['settle_s'] / dt)
             p.extend(last + 10)
             p.rebuild()
-            expected = self.stand['settle_x_r'] if stop.side else 0.
+            expected = self.stand['settle_x_r' if stop.side else 'settle_x_l']
             forward = yaw_rot(stop.yaw)[:2, 0]
             correction = p.settle_offset
             touchdown = stop.start + int(stop.swing_end / dt)
             np.testing.assert_allclose(correction[:touchdown+1], 0., atol=1e-9)
             np.testing.assert_allclose(p.com_at(stop.end)-p.com[stop.end], expected*forward, atol=1e-9)
             np.testing.assert_allclose(correction[last:], 0., atol=1e-9)
-            self.assertTrue(np.all(np.diff(correction[stop.end:last+1] @ forward) <= 1e-10))
+            self.assertTrue(np.all(np.diff(abs(correction[stop.end:last+1] @ forward)) <= 1e-10))
         self.assertEqual(sides, {0, 1})
+
+    def test_insufficient_waist_transfer_is_rejected(self):
+        for key in ('first_hold_s', 'entry_s'):
+            short = dict(self.stand, **{key: .55})
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                self.preview(dict(self.walk_options, bare_stand=short))
 
     def test_waist_speed_and_timing_through_turn_stop_restart(self):
         p = self.preview()

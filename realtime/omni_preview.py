@@ -55,11 +55,17 @@ class OmniPreview(Preview):
             self.ik_roll = np.deg2rad(stand['ik_roll_deg'])
             self.stand_cop = np.array([stand['x_cop'], stand['y_cop']])
             self.entry_delta = np.array([stand['entry_x_cop'], 0.]) - self.stand_cop
-            values = [stand['settle_x_r'], stand['settle_s'], stand['transfer_extra_s'], stand['entry_s'],
+            values = [stand['first_hold_s'], stand['settle_x_l'], stand['settle_x_r'], stand['settle_s'], stand['transfer_extra_s'], stand['entry_s'],
                       *self.entry_delta, *self.stand_cop, *self.waist_offset, self.ik_roll, stand['narrow'],
                       stand['gather_trim_l'], stand['gather_trim_r']]
             if not np.isfinite(values).all() or stand['transfer_extra_s'] < 0 or stand['entry_s'] < dt:
                 raise ValueError("Invalid bare stand profile")
+            # A quintic smoothstep has peak slope 1.875. Retain the same
+            # waist velocity limit on entry, release and return to stance.
+            for field in ('entry_s', 'first_hold_s'):
+                frames = round(stand[field] / dt)
+                if frames < 1 or 1.875 * max(abs(self.waist_offset)) > .2 * frames * dt:
+                    raise ValueError(f"Standing waist transition too short: {field}")
             if not dt <= stand['settle_s'] <= COM_FILTER_HALF_WINDOW * dt:
                 raise ValueError("Settling time must fit the retained preview history")
             self.entry_frames = round(stand['entry_s'] / dt)
@@ -134,7 +140,8 @@ class OmniPreview(Preview):
         side = int(vy<0 or w<0)
         angles = self.feet_angles(b)
         center = b.feet[:,:2].mean(0)-yaw_rot(b.yaw)[:2,:2]@self.walk_feet[:,:2].mean(0)
-        self.add('shift',round(cfg.first_hold/dt),side,b.feet,
+        hold = cfg.first_hold if self.bare_stand is None else self.bare_stand['first_hold_s']
+        self.add('shift',round(hold/dt),side,b.feet,
                  self.stance_at(b.feet,1-side,angles[1-side],cfg),
                  self.ik.neutral_height-cfg.crouch,center,max(map(abs,self.intent)),
                  yaw=b.yaw,foot_yaw=angles,cmd=self.intent)
@@ -311,19 +318,19 @@ class OmniPreview(Preview):
             previous=b
 
         if self.bare_stand is not None:
-            # With the right foot closing, the controller initially settles aft.
-            # Advance the IK target only after touchdown, then fade back to the
-            # same static stance. A restart fades it out with the stance weight.
+            # Compensate for the gathering leg only after touchdown.
+            # Both sides converge to the same reference, including on restart.
             self.settle_offset = np.zeros_like(self.com)
             decay = self.bare_stand['settle_s']
             for b in self.blocks:
-                if b.kind != 'gather' or b.side != 1:
+                if b.kind != 'gather':
                     continue
                 end = min(n, b.end + round(decay / dt))
                 region = slice(b.start, end)
                 elapsed = (np.arange(b.start, end) - b.end) * dt
                 fade = 1. - smooth(np.clip(elapsed / decay, 0., 1.))
-                shift = self.bare_stand['settle_x_r'] * yaw_rot(b.yaw)[:2, 0]
+                offset = self.bare_stand['settle_x_r' if b.side else 'settle_x_l']
+                shift = offset * yaw_rot(b.yaw)[:2, 0]
                 self.settle_offset[region] = (fade * self.stand_weight[region])[:, None] * shift
 
         if self.entry_frames:

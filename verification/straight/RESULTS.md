@@ -1,6 +1,6 @@
 # 100K 历史验证 · 平地行走与接重
 
-> **版本范围**　下列空手长测早于 Q0Stand V2。原始记录中 `realtime/omni_calibration.json` 的 SHA-256 以 `306d177a` 开头，V2 以 `3275d5dc` 开头。策略和关节增益相同，站立和收步参考已变。当前版本请查阅 [V2 站立、走停与三轴复验](../../release/Q0Stand-V2.md)。
+> **版本范围**　下列空手长测早于 Q0Stand V2。原始记录中 `realtime/omni_calibration.json` 的 SHA-256 以 `306d177a` 开头，V2 以 `3275d5dc` 开头。策略和关节增益相同，站立和收步参考已变。对照 [V2 复验](../../release/Q0Stand-V2.md)和[当前 V3 复验](../../release/Q0Stand-V3.md)。
 
 ## 六方向单项长测
 

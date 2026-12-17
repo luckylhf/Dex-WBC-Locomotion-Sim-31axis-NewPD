@@ -21,7 +21,7 @@
   },
   "calibration_sha256": {
     "release/calibration.json": "179d3a2b6b98db608fbcc2603965709d0c9befb894295bdf357a7f57a4c535b7",
-    "realtime/omni_calibration.json": "3275d5dcfcafa2deb4229e927c9d67e62ebcf729448a8ff43077abf79cb00511",
+    "realtime/omni_calibration.json": "9ec2f9e8ff1b00b805b6261ffa89b38327d07f7aa4a0a6214b6728292c03d0b9",
     "realtime/carry_omni_calibration.json": "caf2915477b6b96e8c711e71076413b66b44d4296452e59db44f23f6ad3a656e",
     "realtime/carry_one_kg_calibration.json": "7c49929c50ca129f5764120590b762281a6ede721ba2f132cd6cabc66c3e6678",
     "realtime/carry_loaded_forward_calibration.json": "abff2e19afeada8cbf7af1ac5add6ed6fce4fc438ad74e7cc8db1488f84e4922",
@@ -62,5 +62,14 @@
     "hardware_tested": false,
     "checks": "verification/check_stand_walk.py in the local hardware tree and V2 package",
     "results": "verification/RESULTS.md in the V2 hardware package"
+  },
+  "stand_v3": {
+    "version": "Dex-NewPD-31axis-100K-Q0Stand-20261217-v3",
+    "scope": "C: unloaded OmniPreview entry, first transfer and settling. Targets +2 degrees torso pitch and centered sagittal CoM projection.",
+    "original_omni_calibration_sha256": "3275d5dcfcafa2deb4229e927c9d67e62ebcf729448a8ff43077abf79cb00511",
+    "parameters": "realtime/omni_calibration.json#bare_stand",
+    "hardware_tested": false,
+    "checks": "verification/check_stand_walk.py in the local hardware tree and V3 package",
+    "results": "release/Q0Stand-V3.md in the simulation tree and verification/RESULTS.md in the V3 hardware package"
   }
 }

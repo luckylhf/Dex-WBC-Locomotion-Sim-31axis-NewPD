@@ -161,7 +161,7 @@ def rollout(policy, name):
         stable = (all(s == 'stand' for s in stages[begin:end]) and
                   forces.min() > 5 and span < 3 and edges.min() > 0)
         # Static design targets apply to averages. Keep extrema to expose drift.
-        target = (abs(pitch) <= .5 and abs(com-43) <= 2 and abs(com-mid) <= 2
+        target = (abs(pitch - 2.) <= .5 and abs(com-43) <= 2 and abs(com-mid) <= 2
                   and asymmetry.mean() <= .3 and asymmetry.max() <= .5
                   and max(abs(left-25),abs(right-25)) <= 1 and abs(share[0]-50) <= 2)
         return dict(window_s=[begin/100,end/100], torso_deg=round(float(pitch),4),

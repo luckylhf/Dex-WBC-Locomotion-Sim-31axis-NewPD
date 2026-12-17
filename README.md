@@ -1,12 +1,12 @@
 # Dex-WBC-Locomotion-Sim-31axis-NewPD
 
-用 Loong 100K EMA 策略在 MuJoCo 中测试 31 轴 Dex 的空手平地站立、行走和转向。**想直接试复合动作，打开原生窗口，依次点按 W、A、Q，按空格收步。** 原生窗口启动后自动站立。
+用 Loong 100K EMA 策略在 MuJoCo 中测试 31 轴 Dex 的空手平地站立、行走和转向。**想直接试复合动作，打开原生窗口，依次点按 W、A、Q，按空格收步。** 原生窗口启动后自动站立。Q0Stand V3 采用 C 方案，目标为躯干前倾约 2°、重心投影居中、双膝角度基本一致。
 
 | 想做什么 | 入口 | 操作要点 |
 | --- | --- | --- |
 | 键盘试走 | [原生 MuJoCo](#原生-mujoco) | A 左移，D 右移，C 或空格收步 |
 | 模拟挂绳与接管 | [ROS 2 仿真](#ros-2-仿真) | D 挂绳，取消 D 后按 A 脱绳，C 锁姿 |
-| 查看站姿与验证结果 | [标定说明](release/README.md) · [V2 闭环复验](release/Q0Stand-V2.md) | 区分 Q0、规划参考和实际关节反馈 |
+| 查看站姿与验证结果 | [标定说明](release/README.md) · [V3 闭环复验](release/Q0Stand-V3.md) | 区分 Q0、规划参考和实际关节反馈 |
 | 找真机程序 | [部署范围](Dex-RL-31axis/Deploy_Tienkung/deploy.md) | 公开仓库和仿真包不含真机驱动及启动脚本 |
 
 ## 安装与校验
@@ -27,7 +27,7 @@ git lfs pull
 ./run.sh verify
 ```
 
-`verify` 校验文件清单，并用 64 帧固定反馈核对策略输出。需要恢复配套的 MJB 时运行 `./run.sh compile`。检查版本时，在 [发布记录](release/provenance.json) 查看 `stand_v2`，在[全向标定](realtime/omni_calibration.json)查看 `bare_stand`。若版本中没有这两项，请对照[历史测试](verification/straight/RESULTS.md)。
+`verify` 校验文件清单，并用 64 帧固定反馈核对策略输出。需要恢复配套的 MJB 时运行 `./run.sh compile`。检查版本时，在 [发布记录](release/provenance.json) 查看 `stand_v3`，在[全向标定](realtime/omni_calibration.json)查看 `bare_stand`。若只有 `stand_v2`，请对照 [V2 记录](release/Q0Stand-V2.md)。
 
 ## 原生 MuJoCo
 
@@ -86,7 +86,7 @@ git lfs pull
 
 ## 验证范围与试验功能
 
-- [Q0Stand V2](release/Q0Stand-V2.md) 的 20 组接管和单方向走停检查均通过。另测的两组三轴组合在长停末段均超出重心目标。原生键盘、ROS 面板和模拟接管的初始条件各有区别。
+- [Q0Stand V3](release/Q0Stand-V3.md) 的 20 组常规检查及两组三轴组合停车检查均通过。80 N 前后扰动下的最大踝位移比 [V2](release/Q0Stand-V2.md) 更大。原生键盘、ROS 面板和模拟接管的初始条件各有区别。
 - [历史 30 档长测](verification/straight/RESULTS.md)保留逐档速度、横偏、换向和组合误差。该记录使用 V2 之前的全向标定。
 - 抱箱可运行 `./run.sh carry --preset empty`，另有 `1kg` 和 `transfer-10kg`。按 **G** 切换抓握，**P** 查看估重。[10 kg 静站接重](verification/straight/RESULTS.md#10-kg-静站接重)未通过默认站姿的双脚保持判据，负重行走与停车漂移需另行评估。
 - 地形预览可运行 `./run.sh terrain-view --scene piles`，另有 `rough-tiles`、`stairs`、`ramps`。已核验场景装配，通行能力待验证。

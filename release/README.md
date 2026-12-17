@@ -1,11 +1,46 @@
-# 100K 发布文件
+# 100K 站立参考与标定
 
-| 文件 | 用途 |
+Q0Stand V2 调整空手全向规划器的初站、静站和收步。100K 策略权重、31 轴 Q0 和 PD 增益沿用原版。下表区分三个容易混淆的角度。
+
+| 观察位置 | 左膝 / 右膝 | 含义 |
+| --- | ---: | --- |
+| [控制契约](../bundle/contract.json)的 `default_q` | 28.648° / 28.648° | Q0 的双膝各为 0.5 rad，作为回零目标和规划几何的起点 |
+| [原生键盘仿真](../realtime/hand_viewer.py)第 0 帧 | 28.029° / 28.029° | 直接加载规划器给出的首帧关节参考，启动和按 R 均采用这条路径 |
+| [V2 模拟接管](Q0Stand-V2.md)后 3–60 秒 | 25.324° / 25.272° | 闭环仿真的实际关节角均值，包含策略修正、PD 跟踪和足底承重的影响 |
+
+## 站姿是怎么算出来的
+
+1. [LegIK](../realtime/preview.py) 把模型放到 Q0，用正运动学得到两踝的位置和朝向，再根据足底碰撞体最低点调整离地高度。空手平地的骨盆参考高度约 0.978 m。
+2. [OmniPreview](../realtime/omni_preview.py) 按站立、起步、行走和收步阶段生成脚位、重心和腰部参考。逆运动学根据这些约束联动求出两腿的髋、膝和踝角。V2 没有把双膝锁在 25°。
+3. 100K 策略根据参考轨迹与传感器反馈生成关节目标，再由 PD 跟踪。要比较左右膝，看同一时刻的反馈差。要判断前后倾，看躯干相对世界竖直的角度和重心相对承重区的位置。
+
+[机器人模型](../bundle/robot_assets/CHANGES.md)的脚底各用 **7 个半径 10 mm 的胶囊**参与接触。在 MuJoCo 的几何体显示分组中，碰撞胶囊属于组 1，外观网格属于组 2。测量前后支撑范围时，只统计当帧实际承重的足底接触点。鞋壳外形的几何中心、双踝中点和承重接触区中点可能不同。
+
+## V2 空手站立参数
+
+配置位于 [omni_calibration.json](../realtime/omni_calibration.json) 的 `bare_stand`。长度字段以米存储，表中换成毫米。前后和左右偏移以两踝连杆原点的中点为基准，沿当前朝向向前、向左为正。
+
+| 字段 | 数值 | 作用 |
+| --- | ---: | --- |
+| `narrow` | 0 mm | 静站保留 Q0 脚宽，两踝横向间距约 280.5 mm |
+| `entry_x_cop`、`entry_s` | 36.632 mm、0.70 s | 以 Q0 的重心前向投影为起点，逐渐加上静站补偿 |
+| `x_cop`、`y_cop` | +59.75、+6 mm | 静站规划输入。闭环实测重心另见复验表 |
+| `waist_pitch_deg`、`waist_roll_deg` | +2.5°、+0.6° | 相对 Q0 的腰关节参考偏置，随静站权重变化 |
+| `ik_roll_deg` | −1.1° | 仅在腿部逆运动学求解中加入侧倾补偿，策略的根姿态参考仍只含偏航 |
+| `gather_trim_l`、`gather_trim_r` | −5、−10 mm | 左脚或右脚收拢时，在 Q0 两脚相对位置上加前后修正 |
+| `transfer_extra_s` | 0.12 s | 延长收步时的重心转移 |
+| `settle_x_r`、`settle_s` | +3 mm、2.25 s | 右脚收步落地后临时前移逆运动学目标，收步结束后逐渐撤销 |
+
+**之前的 12 mm 和 25 mm 从哪里来？** [前进行走标定](calibration.json)有 0.10–0.40 m/s 七个速度档。0.10 m/s 档的 `narrow` 约为每脚内收 12 mm，`x_cop` 为前移 25 mm。早期站立复用了这一档的几何参数，速度指令仍为零。V2 的空手静站单独读取上表参数，行走仍保留原步态标定，名义脚宽约 256.5 mm。现有记录不足以判定旧参数就是真机反复退步的原因。
+
+## 文件与验证入口
+
+| 文件 | 如何使用 |
 | --- | --- |
-| [calibration.json](calibration.json) | 空手前进标定，覆盖 0.10–0.40 m/s 共七档。 |
-| [omni_calibration.json](../realtime/omni_calibration.json) | 空手后退、横移、转向标定。 |
-| [contract.json](../bundle/contract.json) | 31 轴关节顺序、Q0、Kp/Kd 和动作缩放。 |
-| [provenance.json](provenance.json) | 策略、模型来源和标定文件的校验值。 |
-| [SHA256SUMS](../SHA256SUMS) | 当前 NewPD 发布快照的逐文件校验值。 |
+| [控制契约](../bundle/contract.json) | 按 `joint_names` 同一索引读 `default_q`、`kp`、`kd` 和动作缩放 |
+| [全向标定](../realtime/omni_calibration.json) | 原生键盘和 ROS 仿真的空手全向规划共用，含静站、后退、侧移和转向 |
+| [来源记录](provenance.json) | `stand_v2` 标识当前改动，`local_calibration` 记录早期试验，来源仓库字段用于追溯上游 |
+| [逐文件校验](../SHA256SUMS) | 在仿真包根目录用 `./run.sh verify` 校验当前文件与 64 帧策略回放 |
+| [V2 复验](Q0Stand-V2.md) · [历史长测](../verification/straight/RESULTS.md) | 先按标定版本区分结果，再比较初态、方向和停车观察窗口 |
 
-空手平地仿真和 ROS 遥控读取同一组前进和全向标定。[空手平地验证](../verification/straight/RESULTS.md)
+[返回仿真操作说明](../README.md)

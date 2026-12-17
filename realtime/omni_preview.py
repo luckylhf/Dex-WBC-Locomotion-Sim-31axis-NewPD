@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from gait import dt, smooth
+from gait import contract, dt, smooth
 from .preview import COM_FILTER_HALF_WINDOW, LOOKAHEAD, STEP, Block, Preview
 
 ZERO = (0.,0.,0.)
@@ -41,9 +41,43 @@ class OmniPreview(Preview):
         self.angles = []
         self.fixed_foot_rotation = None
         self.options = DEFAULTS | options
+        # Only the unloaded omni profile opts in. Preview builds the first
+        # horizon during its constructor, so set the stand data before super().
+        self.bare_stand = options.get('bare_stand')
+        self.stand_extra_frames = 0
+        self.entry_frames = 0
+        if self.bare_stand is not None:
+            stand = self.bare_stand
+            self.waist = [contract['joint_names'].index('waist_'+axis+'_joint')
+                          for axis in ('roll', 'pitch')]
+            self.waist_zero = np.asarray(contract['default_q'])[self.waist]
+            self.waist_offset = np.deg2rad([stand['waist_roll_deg'], stand['waist_pitch_deg']])
+            self.ik_roll = np.deg2rad(stand['ik_roll_deg'])
+            self.stand_cop = np.array([stand['x_cop'], stand['y_cop']])
+            self.entry_delta = np.array([stand['entry_x_cop'], 0.]) - self.stand_cop
+            values = [stand['settle_x_r'], stand['settle_s'], stand['transfer_extra_s'], stand['entry_s'],
+                      *self.entry_delta, *self.stand_cop, *self.waist_offset, self.ik_roll, stand['narrow'],
+                      stand['gather_trim_l'], stand['gather_trim_r']]
+            if not np.isfinite(values).all() or stand['transfer_extra_s'] < 0 or stand['entry_s'] < dt:
+                raise ValueError("Invalid bare stand profile")
+            if not dt <= stand['settle_s'] <= COM_FILTER_HALF_WINDOW * dt:
+                raise ValueError("Settling time must fit the retained preview history")
+            self.entry_frames = round(stand['entry_s'] / dt)
+            self.stand_extra_frames = round(stand['transfer_extra_s'] / dt)
+            calibration = dict(calibration, stand=dict(narrow=stand['narrow'], x_cop=stand['x_cop'], crouch=0.))
         super().__init__(calibration, model=model)
+        self.walk_feet = self.ik.neutral_feet.copy()
+        if self.bare_stand is not None:
+            # Undo the stand-only width change before placing walking steps.
+            delta = self.bare_stand['narrow'] - self.cfg(.1).narrow
+            self.walk_feet[:, 1] += np.sign(self.walk_feet[:, 1]) * delta
         self.origin = OmniBlock(**vars(self.origin))
         self.blocks = [OmniBlock(**vars(b)) for b in self.blocks]
+
+    def center(self, feet, cfg):
+        if self.bare_stand is not None:
+            return feet[:, :2].mean(0) + self.stand_cop
+        return super().center(feet, cfg)
 
     def add(self,kind,duration,side,feet,cop,height,xy,speed,swing=0.,lift=0.,**extras):
         start = self.blocks[-1].end
@@ -99,7 +133,7 @@ class OmniPreview(Preview):
         cfg = self.recipe(self.intent)
         side = int(vy<0 or w<0)
         angles = self.feet_angles(b)
-        center = b.feet[:,:2].mean(0)-yaw_rot(b.yaw)[:2,:2]@self.ik.neutral_feet[:,:2].mean(0)
+        center = b.feet[:,:2].mean(0)-yaw_rot(b.yaw)[:2,:2]@self.walk_feet[:,:2].mean(0)
         self.add('shift',round(cfg.first_hold/dt),side,b.feet,
                  self.stance_at(b.feet,1-side,angles[1-side],cfg),
                  self.ik.neutral_height-cfg.crouch,center,max(map(abs,self.intent)),
@@ -123,7 +157,7 @@ class OmniPreview(Preview):
         feet = b.feet.copy()
         foot_yaw = self.feet_angles(b).copy()
         foot_yaw[side] = yaw+o['yaw_step_lead']*theta_step
-        offset = self.ik.neutral_feet[side,:2].copy()
+        offset = self.walk_feet[side,:2].copy()
         if w:
             offset[1] *= o['yaw_stance_width']
         if vy:
@@ -138,6 +172,9 @@ class OmniPreview(Preview):
                  yaw=yaw,foot_yaw=foot_yaw,cmd=cmd)
 
     def park_trim(self,cmd,side,cfg):
+        # This only affects the last foot placement, after the two brake steps.
+        if self.bare_stand is not None:
+            return self.bare_stand['gather_trim_r' if side else 'gather_trim_l']
         vx,vy,_=cmd
         if vx>0:
             return cfg.gather_trim_right if side else cfg.gather_trim
@@ -148,6 +185,8 @@ class OmniPreview(Preview):
         return 0.
 
     def park_center(self,feet,yaw,cfg,cmd):
+        if self.bare_stand is not None:
+            return feet[:, :2].mean(0) + yaw_rot(yaw)[:2, :2] @ self.stand_cop
         return self.center_at(feet,yaw,cfg)
 
     def close(self,b):
@@ -163,7 +202,8 @@ class OmniPreview(Preview):
         diff = neutral[side,:2]-neutral[1-side,:2] + [trim,0.]
         feet[side,:2] = feet[1-side,:2] + yaw_rot(yaw)[:2,:2] @ diff
         swing = STEP*dt-cfg.double
-        self.add('gather',round((swing+cfg.gather)/dt),side,feet,self.park_center(feet,yaw,cfg,b.cmd),
+        duration = round((swing+cfg.gather)/dt) + self.stand_extra_frames
+        self.add('gather',duration,side,feet,self.park_center(feet,yaw,cfg,b.cmd),
                  b.height,b.path_xy,0.,swing,cfg.lift,
                  transfer=self.stance_at(b.feet,1-side,angles[1-side],cfg),
                  yaw=yaw,foot_yaw=angles)
@@ -223,6 +263,8 @@ class OmniPreview(Preview):
         cut = self.blocks[boundary].start
         self.origin = replace(self.blocks[boundary-1], start=0, end=0)
         self.blocks = [replace(b, start=b.start-cut, end=b.end-cut) for b in self.blocks[boundary:]]
+        # A history cut discards the entry ramp. Never repeat it on a long hold.
+        self.entry_frames = 0
         self.positions = self.positions[cut:]
         self.joints = self.joints[cut:]
         self.angles = self.angles[cut:]
@@ -240,6 +282,10 @@ class OmniPreview(Preview):
         n=len(self.cop)
         self.yaw=np.zeros(n)
         self.foot_yaw=np.zeros((n,2))
+        if self.bare_stand is not None:
+            self.stand_weight = np.zeros(n)
+            # Limit the reference to 0.2 rad/s during both load transfers.
+            self.ik.frame_step[self.waist] = .2 * dt
         previous=self.origin
         for b in self.blocks:
             samples=np.arange(b.end-b.start)*dt
@@ -247,6 +293,16 @@ class OmniPreview(Preview):
                 continue
             region=slice(b.start,b.end)
             h=smooth(samples/((b.end-b.start)*dt))
+            if self.bare_stand is not None:
+                # Unwind during the initial transfer. Restore only once the
+                # gathering foot is down, in sync with the double-support CoP.
+                if b.kind == 'stand':
+                    self.stand_weight[region] = 1.
+                elif b.kind == 'shift':
+                    self.stand_weight[region] = 1. - h
+                elif b.kind == 'gather':
+                    remaining = (b.end-b.start)*dt - b.swing_end
+                    self.stand_weight[region] = smooth(np.clip((samples-b.swing_end)/remaining, 0., 1.))
             old_yaw=getattr(previous,'yaw',0.)
             self.yaw[region]=old_yaw+h*(getattr(b,'yaw',0.)-old_yaw)
             w = smooth(np.clip(samples/b.swing_end,0.,1.)) if b.swing_end else h
@@ -254,7 +310,35 @@ class OmniPreview(Preview):
             self.foot_yaw[region]=past+w[:,None]*(after-past)
             previous=b
 
+        if self.bare_stand is not None:
+            # With the right foot closing, the controller initially settles aft.
+            # Advance the IK target only after touchdown, then fade back to the
+            # same static stance. A restart fades it out with the stance weight.
+            self.settle_offset = np.zeros_like(self.com)
+            decay = self.bare_stand['settle_s']
+            for b in self.blocks:
+                if b.kind != 'gather' or b.side != 1:
+                    continue
+                end = min(n, b.end + round(decay / dt))
+                region = slice(b.start, end)
+                elapsed = (np.arange(b.start, end) - b.end) * dt
+                fade = 1. - smooth(np.clip(elapsed / decay, 0., 1.))
+                shift = self.bare_stand['settle_x_r'] * yaw_rot(b.yaw)[:2, 0]
+                self.settle_offset[region] = (fade * self.stand_weight[region])[:, None] * shift
+
+        if self.entry_frames:
+            # Start from V1's Q0 projection and fade into the new posture.
+            # Apply this independently of the planner's command splice filter.
+            n = min(self.entry_frames, len(self.stand_weight))
+            ramp = smooth(np.arange(n) / self.entry_frames)
+            self.entry_weight = (1. - ramp) * self.stand_weight[:n]
+            self.stand_weight[:n] *= ramp
+
     def com_at(self,index):
+        if index < self.entry_frames:
+            return self.com[index] + self.entry_delta * self.entry_weight[index]
+        if self.bare_stand is not None:
+            return self.com[index] + self.settle_offset[index]
         return self.com[index]
 
     def fill(self,through):
@@ -265,8 +349,27 @@ class OmniPreview(Preview):
             self.fixed_foot_rotation=self.ik.rot.copy()
         for idx in range(len(self.positions),through+1):
             rotation = self.yaw[idx]
-            self.ik.data.qpos[3:7]=[np.cos(rotation/2),0.,0.,np.sin(rotation/2)]
+            cy, sy = np.cos(rotation / 2), np.sin(rotation / 2)
+            self.ik.data.qpos[3:7] = [cy, 0., 0., sy]
             self.ik.rot=yaw_rot(self.foot_yaw[idx]) @ self.fixed_foot_rotation
+            if self.bare_stand is not None:
+                # A local roll bias for leg IK (yaw * roll) compensates the
+                # learned left/right tracking asymmetry with level foot targets.
+                # Keep the policy's root reference upright and yaw-only.
+                half = .5 * self.ik_roll * self.stand_weight[idx]
+                cr, sr = np.cos(half), np.sin(half)
+                self.ik.data.qpos[3:7] = [cy*cr, cy*sr, sy*sr, sy*cr]
+                # Write before leg IK so its mass calculation includes the torso.
+                addr = self.ik.qadr[self.waist]
+                waist = self.waist_zero + self.waist_offset * self.stand_weight[idx]
+                if idx and np.any(np.abs(waist - self.ik.data.qpos[addr]) >
+                                  self.ik.frame_step[self.waist] + 1e-9):
+                    raise ValueError('Discontinuous stand waist reference')
+                self.ik.data.qpos[addr] = waist
+                if idx == 0:
+                    # Converge the Q0 seed before computing finite-difference velocities.
+                    for _ in range(4):
+                        self.ik.solve(self.feet[idx], self.com_at(idx), self.height[idx])
             p,q=self.ik.solve(self.feet[idx],self.com_at(idx),self.height[idx])
             self.positions.append(p.astype(np.float32))
             self.joints.append(q.astype(np.float32))

@@ -1,4 +1,19 @@
 {
+  "bare_stand": {
+    "narrow": 0.0,
+    "entry_x_cop": 0.036632102465507826,
+    "entry_s": 0.7,
+    "x_cop": 0.05975,
+    "y_cop": 0.006,
+    "waist_pitch_deg": 2.5,
+    "waist_roll_deg": 0.6,
+    "ik_roll_deg": -1.10,
+    "gather_trim_l": -0.005,
+    "gather_trim_r": -0.010,
+    "settle_x_r": 0.003,
+    "settle_s": 2.25,
+    "transfer_extra_s": 0.12
+  },
   "back_stride": 1.06,
   "back_heading": 0.042,
   "back_gather_r": 0.0,

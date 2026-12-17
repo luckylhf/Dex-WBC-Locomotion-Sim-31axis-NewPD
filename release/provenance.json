@@ -21,7 +21,7 @@
   },
   "calibration_sha256": {
     "release/calibration.json": "179d3a2b6b98db608fbcc2603965709d0c9befb894295bdf357a7f57a4c535b7",
-    "realtime/omni_calibration.json": "306d177a0f115fb9400299c700370dca80c71fabc60573e2236cde0c8bf672bf",
+    "realtime/omni_calibration.json": "3275d5dcfcafa2deb4229e927c9d67e62ebcf729448a8ff43077abf79cb00511",
     "realtime/carry_omni_calibration.json": "caf2915477b6b96e8c711e71076413b66b44d4296452e59db44f23f6ad3a656e",
     "realtime/carry_one_kg_calibration.json": "7c49929c50ca129f5764120590b762281a6ede721ba2f132cd6cabc66c3e6678",
     "realtime/carry_loaded_forward_calibration.json": "abff2e19afeada8cbf7af1ac5add6ed6fce4fc438ad74e7cc8db1488f84e4922",
@@ -53,5 +53,14 @@
       "ramps": 6
     },
     "validation": "Original XML compared byte-for-byte; four isolated scenes and combined layout compiled with 100K robot parameters. No physics steps or crossings."
+  },
+  "stand_v2": {
+    "version": "Dex-NewPD-31axis-100K-Q0Stand-20261217-v2",
+    "scope": "Unloaded OmniPreview entry, stationary stance and return to double support. Historical release metrics predate this revision.",
+    "original_omni_calibration_sha256": "306d177a0f115fb9400299c700370dca80c71fabc60573e2236cde0c8bf672bf",
+    "parameters": "realtime/omni_calibration.json#bare_stand",
+    "hardware_tested": false,
+    "checks": "verification/check_stand_walk.py in the local hardware tree and V2 package",
+    "results": "verification/RESULTS.md in the V2 hardware package"
   }
 }
